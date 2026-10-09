@@ -5,18 +5,20 @@ import Recents from './Recents.jsx';
 
 const SCREENS = { login: Login, home: Home, workspace: Workspace, batch: BatchResults, recents: Recents, library: Library };
 
-// Fixed-position 1440x1024 canvases: scaled by width only (content column <= 1290px, ~12% side gaps on wide windows); the page scrolls vertically
+// Fixed-position 1440x1024 canvases: scaled to fit the window (content column <= 1290px, ~12% side gaps on wide windows), so they never scroll
 const FIT = ['login', 'home'];
 const CANVAS_W = 1440, CANVAS_H = 1024, MAX_SCALE = 0.977;
-const canvasScale = () => Math.min(window.innerWidth / CANVAS_W, MAX_SCALE);
+const FLUID_H = 1000; // shortest window height (px) at which the fluid screens show at 100%; shorter windows shrink them
+const canvasScale = () => Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H, MAX_SCALE);
 
 export default function App() {
   const v = 'b'; // Option A is parked until the Option B prototype is finished
   const [s, setS] = useState(() => (location.hash.slice(1) in SCREENS ? location.hash.slice(1) : 'login'));
   const [history, setHistory] = useState([]);
   const [homeScale, setHomeScale] = useState(canvasScale);
+  const [winH, setWinH] = useState(window.innerHeight);
   useEffect(() => {
-    const updateHomeScale = () => setHomeScale(canvasScale());
+    const updateHomeScale = () => { setHomeScale(canvasScale()); setWinH(window.innerHeight); };
     window.addEventListener('resize', updateHomeScale);
     return () => window.removeEventListener('resize', updateHomeScale);
   }, []);
@@ -33,6 +35,7 @@ export default function App() {
   };
 
   const Screen = SCREENS[s];
+  const fit = Math.min(1, winH / FLUID_H);
   if (FIT.includes(s)) {
     return (
       <main className={`prototype${s === 'login' ? ' v' + v : ''} homePrototype fit-${s}`}>
@@ -46,7 +49,9 @@ export default function App() {
   }
   return (
     <main className={'prototype v' + v}>
-      <Screen v={v} go={go} back={back} canGoBack={history.length > 0} />
+      <div className="fitScale" style={{ width: `${100 / fit}%`, height: winH / fit, transform: `scale(${fit})` }}>
+        <Screen v={v} go={go} back={back} canGoBack={history.length > 0} />
+      </div>
     </main>
   );
 }

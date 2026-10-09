@@ -5552,3 +5552,25 @@ select {
 .recentTitle { left: max(24px, calc((100% - 1290px) / 2)) }
 .recentPage { min-height: max(1024px, 100dvh) }
 .libraryPage.lbPage { min-height: max(1024px, 100dvh) }
+
+/* No bottom waves, no page scrolling: every screen fits the window */
+.recentWaves, .batchBackdrop, .welcomeWave, .vb .login::before, .vb .login::after { display: none }
+.homePrototype, .prototype:has(.login), .prototype { overflow: hidden }
+.recentPage, .libraryPage.lbPage, .batchPage { min-height: 0; height: 100dvh }
+.lbBody { padding-bottom: 0 }
+.getStartedViewport { display: flex; justify-content: center }
+.fitScale { transform-origin: 0 0 }
+.recentPage, .libraryPage.lbPage, .batchPage, .chatPage { height: 100%; min-height: 0 }
+.lbOrb { width: 520px; height: 520px; left: -300px; top: 140px }
+
+/* Library fills the window height like Recents and Chat */
+.lbPage { display: flex; flex-direction: column; padding-bottom: 28px }
+.lbBody { flex: 1; min-height: 0; margin-top: 18px; padding-bottom: 0; grid-template-rows: minmax(0, 1fr) }
+.lbSide, .lbMain { display: flex; flex-direction: column; min-height: 0 }
+.lbEyebrow { margin-top: 56px }
+.lbSideCard { flex: 1; min-height: 0 }
+.lbCard { flex: 1; display: flex; flex-direction: column; min-height: 0 }
+.lbRows { flex: 1; min-height: 0; display: grid; grid-template-rows: repeat(8, minmax(0, 1fr)) }
+.lbRows .lbRow { min-height: 0; align-self: stretch }
+.lbGrid { flex: 1; min-height: 0; overflow: auto; align-content: start }
+.lbActions { margin-top: 14px }
