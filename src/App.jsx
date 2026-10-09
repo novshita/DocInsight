@@ -1,21 +1,27 @@
 import { useEffect, useState } from 'react';
-import { Login, Home, Upload, Workspace, Library } from './Screens.jsx';
+import { Login, Home, Workspace, Library } from './Screens.jsx';
 import BatchResults from './BatchResults.jsx';
 import Recents from './Recents.jsx';
 
-const SCREENS = { login: Login, home: Home, upload: Upload, workspace: Workspace, batch: BatchResults, recents: Recents, library: Library };
+const SCREENS = { login: Login, home: Home, workspace: Workspace, batch: BatchResults, recents: Recents, library: Library };
+
+// Fixed-position 1440x1024 canvases: scaled by width only (content column <= 1290px, ~12% side gaps on wide windows); the page scrolls vertically
+const FIT = ['login', 'home'];
+const CANVAS_W = 1440, CANVAS_H = 1024, MAX_SCALE = 0.977;
+const canvasScale = () => Math.min(window.innerWidth / CANVAS_W, MAX_SCALE);
 
 export default function App() {
-  const [v, setV] = useState('b');
-  const [s, setS] = useState('login');
+  const v = 'b'; // Option A is parked until the Option B prototype is finished
+  const [s, setS] = useState(() => (location.hash.slice(1) in SCREENS ? location.hash.slice(1) : 'login'));
   const [history, setHistory] = useState([]);
-  const [homeScale, setHomeScale] = useState(() => Math.min(window.innerWidth / 1440, window.innerHeight / 1024));
+  const [homeScale, setHomeScale] = useState(canvasScale);
   useEffect(() => {
-    const updateHomeScale = () => setHomeScale(Math.min(window.innerWidth / 1440, window.innerHeight / 1024));
+    const updateHomeScale = () => setHomeScale(canvasScale());
     window.addEventListener('resize', updateHomeScale);
     return () => window.removeEventListener('resize', updateHomeScale);
   }, []);
-  const go = (x) => {
+  const go = (x, { reset } = {}) => {
+    if (reset) { setHistory([]); setS(x); return; }
     if (x === s) return;
     setHistory((items) => [...items, s]);
     setS(x);
@@ -26,29 +32,11 @@ export default function App() {
     setHistory((items) => items.slice(0, -1));
   };
 
-  if (!v) {
-    return (
-      <div className="pick">
-        <div>
-          <h1>STG Document Management</h1>
-          <p className="sub">Frontend prototype. Choose a design direction to explore.</p>
-        </div>
-        <div className="cards">
-          {[['a', 'Option A', 'Clean cards', 'Soft panels, tidy three-card workspace, chat card on the sign-in page.'],
-          ['b', 'Option B', 'Orbs and floating', 'Large blue orbs, floating chips, grouped fields and a pipeline view.']].map(([k, t, h, d]) => (
-            <button key={k} className="opt" onClick={() => { setV(k); go('login'); }}>
-              <span className="pill">{t}</span><h2>{h}</h2><p>{d}</p><span className="open">Open prototype</span>
-            </button>
-          ))}
-        </div>
-      </div>
-    );
-  }
   const Screen = SCREENS[s];
-  if (s === 'home' && v === 'b') {
+  if (FIT.includes(s)) {
     return (
-      <main className="prototype homePrototype">
-        <div className="getStartedViewport">
+      <main className={`prototype${s === 'login' ? ' v' + v : ''} homePrototype fit-${s}`}>
+        <div className="getStartedViewport" style={{ height: CANVAS_H * homeScale }}>
           <div className="getStartedStage" style={{ transform: `scale(${homeScale})` }}>
             <Screen v={v} go={go} back={back} canGoBack={history.length > 0} />
           </div>

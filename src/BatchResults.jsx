@@ -1,3 +1,4 @@
+import ProfileMenu from './ProfileMenu.jsx';
 import { useMemo, useState } from 'react';
 import { DOCS, fieldsFor } from './data.js';
 
@@ -22,17 +23,7 @@ function Status({ state, children }) {
     return <span className={`batchStatus ${state}`}>{state === 'processing' && <i />}<span>{children}</span></span>;
 }
 
-function Stepper() {
-    return (
-        <div className="batchStepper" aria-label="Upload steps">
-            <span className="complete"><i>✓</i>Upload</span><b />
-            <span className="complete"><i>✓</i>Extract</span><b />
-            <span className="active"><i>3</i>Review &amp; save</span>
-        </div>
-    );
-}
-
-export default function BatchResults({ back, canGoBack }) {
+export default function BatchResults({ go, back, canGoBack }) {
     const [selected, setSelected] = useState(0);
     const [view, setView] = useState('table');
     const [previewOpen, setPreviewOpen] = useState(false);
@@ -49,7 +40,7 @@ export default function BatchResults({ back, canGoBack }) {
                     {canGoBack && <button className="backButton" onClick={back} aria-label="Go back">← <span>Back</span></button>}
                     <Brand />
                 </div>
-                <div className="batchHeaderRight"><Stepper /><div className="batchAvatar">NA</div></div>
+                <div className="batchHeaderRight"><ProfileMenu go={go} className="batchAvatar" /></div>
             </header>
 
             <section className="batchIntro">
@@ -57,11 +48,6 @@ export default function BatchResults({ back, canGoBack }) {
                     <h1>Review your <em>extractions</em></h1>
                     <p>5 documents processed. Check the fields, then save them to your library.</p>
                 </div>
-            </section>
-
-            <section className="usageBanner" aria-label="Free document usage">
-                <div className="usageCopy"><span className="usageLock" aria-hidden="true">⌑</span><div><strong>3 of 3 free documents used</strong><div className="usageProgress"><i /></div></div></div>
-                <button className="secondaryButton" onClick={() => { }}>Upgrade for unlimited</button>
             </section>
 
             <section className="batchContent">
@@ -115,13 +101,12 @@ export default function BatchResults({ back, canGoBack }) {
 
             <footer className="batchFooter">
                 <div className="actionBar">
-                    <details className="actionDropdown saveDropdown"><summary><span className="folderIcon">▱</span><span className="dropdownMeta"><small>Save to</small><strong>Library</strong></span><i>⌄</i></summary><div className="dropdownMenu"><button>Library</button></div></details>
+                    <button className="libraryLink" onClick={() => go('library')}><span className="folderIcon">▱</span><strong>Library</strong></button>
                     <details className="actionDropdown exportDropdown"><summary><span className="dropdownMeta"><strong>Export</strong><small>JSON · CSV · Excel</small></span><i>⌄</i></summary><div className="dropdownMenu"><button>JSON</button><button>CSV</button><button>Excel</button></div></details>
                     <div className="actionSpacer" />
                     <button className="discardButton" onClick={() => { setSaved(false); setSelected(0); }}>Discard all</button>
-                    <button className={`primaryButton${saved ? ' saved' : ''}`} onClick={() => setSaved(true)}>{saved ? '✓ Saved to library' : '✓ Save 3 documents to library'}</button>
+                    <button className={`primaryButton${saved ? ' saved' : ''}`} onClick={() => { setSaved(true); setTimeout(() => go('library'), 500); }}>{saved ? '✓ Saved to library' : '✓ Save 3 documents to library'}</button>
                 </div>
-                <p className="footerNote">Saved documents can be searched and chatted with from your library.</p>
             </footer>
         </div>
     );

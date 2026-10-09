@@ -5391,3 +5391,164 @@ select {
         margin: 0
     }
 }
+/* Profile overlay + batch Library button */
+.profileWrap { position: relative; display: grid; place-self: center end; flex: none; z-index: 30 }
+.profileAvatar { border: 0; cursor: pointer; font-family: inherit; padding: 0 }
+.profileMenu {
+    position: absolute; top: calc(100% + 10px); right: 0; min-width: 240px; padding: 14px;
+    display: grid; gap: 4px; background: #fff; border: 1px solid #e3e9f4; border-radius: 16px;
+    box-shadow: 0 16px 40px #4a76b82e; text-align: left
+}
+.profileMenu small { color: var(--mut); font-size: 11px }
+.profileMenu strong { color: var(--navy); font-size: 13px; word-break: break-all }
+.profileMenu button {
+    margin-top: 10px; padding: 10px 12px; border: 1px solid #e3e9f4; border-radius: 10px;
+    background: #fff; color: var(--navy); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer
+}
+.profileMenu button:hover { background: #eef2fb }
+.libraryLink {
+    display: flex; align-items: center; gap: 10px; padding: 12px 20px; border: 1px solid #e3e9f4;
+    border-radius: 12px; background: #fff; color: var(--navy); font: inherit; cursor: pointer
+}
+
+/* Library (frame 4) */
+.lbPage { position: relative; isolation: isolate; overflow: hidden; min-height: 1024px; background: #fff }
+.lbOrb { position: absolute; z-index: -1; left: -140px; top: 150px; width: 430px; height: 520px; border-radius: 50%; background: linear-gradient(160deg, #d3ddf0 20%, #6f8fc7); opacity: .75 }
+.lbBody { display: grid; grid-template-columns: 300px minmax(0, 1fr); gap: 52px; margin-top: 26px; padding-bottom: 150px }
+.lbEyebrow { display: block; margin: 62px 0 16px 4px; color: var(--mut); font-size: 11px; font-weight: 600; letter-spacing: .06em }
+.lbSideCard { min-height: 640px; padding: 14px; border: 1px solid #dfe7f5; border-radius: 22px; background: #ffffffd9; display: flex; flex-direction: column }
+.lbSideCard hr { margin: 18px 6px; border: 0; border-top: 1px solid #dfe7f5 }
+.lbSideList { display: grid; gap: 4px }
+.lbSideList button { display: grid; grid-template-columns: 22px 1fr auto; align-items: center; gap: 10px; padding: 12px; border: 1px solid transparent; border-radius: 12px; background: transparent; color: var(--mut); font-size: 13px; text-align: left }
+.lbSideList button.on { border-color: var(--blue); background: #edf2fb; color: var(--navy); font-weight: 600 }
+.lbSideList b { font-size: 12px; font-weight: 600; color: var(--mut) }
+.lbSpecial button { grid-template-columns: 22px 1fr auto }
+.lbSpecial i { width: 9px; height: 9px; margin-left: 4px; border-radius: 50% }
+.lbStorage { margin-top: auto; padding: 8px 10px 14px; font-size: 12px }
+.lbStorage > div:first-child { display: flex; justify-content: space-between; margin-bottom: 8px }
+.lbBar { height: 8px; border-radius: 99px; background: #e8edf7 }
+.lbBar i { display: block; height: 100%; border-radius: 99px; background: var(--blue) }
+.lbMain h1 { margin-top: 12px; font-size: 44px; letter-spacing: -.02em }
+.lbSub { margin: 6px 0 18px; color: var(--mut); font-size: 15px }
+.lbTools { display: flex; align-items: center; gap: 12px; margin-bottom: 18px }
+.lbSearch { display: flex; align-items: center; gap: 10px; flex: 0 1 460px; height: 46px; padding: 0 16px; border: 1px solid #d5dff1; border-radius: 16px; background: #fff; color: var(--mut) }
+.lbSearch input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 14px }
+.lbPill, .lbSort { appearance: none; height: 38px; padding: 0 18px; border: 1px solid #d5dff1; border-radius: 99px; background: #fff; color: var(--mut); font: inherit; font-size: 13px; font-weight: 600; cursor: pointer }
+.lbPill.on, .lbPill:first-of-type.on { background: var(--blue); border-color: var(--blue); color: #fff }
+.lbPill:first-of-type { background: var(--blue); border-color: var(--blue); color: #fff }
+.lbSort { height: 46px; border-radius: 14px; padding: 0 20px; color: var(--navy) }
+.lbSpacer { flex: 1 }
+.lbLayout { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #edf1f9 }
+.lbLayout button { display: grid; place-items: center; width: 40px; height: 36px; border: 0; border-radius: 9px; background: transparent; color: var(--navy) }
+.lbLayout button.on { background: #fff; box-shadow: 0 2px 8px #4a76b81f }
+.lbCard { padding: 16px 20px 18px; border: 1px solid #d5dff1; border-radius: 26px; background: #fff }
+.lbHead, .lbRows .lbRow { display: grid; grid-template-columns: 22px minmax(0, 2.6fr) 1.3fr .8fr 1.1fr 1.3fr 1fr 74px; align-items: center; gap: 12px }
+.lbHead { padding: 12px 14px; margin-bottom: 6px; border-radius: 12px; background: #edf0f9; color: var(--mut); font-size: 11px; font-weight: 600; letter-spacing: .04em }
+.lbRow { min-height: 60px; padding: 6px 14px; border-radius: 14px; font-size: 13px; border-bottom: 1px solid #eef1f8 }
+.lbRow.picked { background: #f1f5fc; box-shadow: inset 3px 0 0 var(--blue) }
+.lbRow input { width: 18px; height: 18px; accent-color: var(--blue) }
+.lbName { display: flex; align-items: center; gap: 12px; min-width: 0 }
+.lbName > i { display: grid; place-items: center; flex: none; width: 36px; height: 36px; border-radius: 10px; background: #edf1f9; color: var(--blue) }
+.lbName strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 14px }
+.lbName small { color: var(--mut); font-size: 12px }
+.lbRow em { display: inline-block; padding: 4px 12px; border-radius: 99px; font-style: normal; font-size: 12px; font-weight: 600; white-space: nowrap }
+.tInvoice { background: #e0f3e8; color: var(--g) } .tReport { background: #e6eefb; color: var(--blue) }
+.tNDA { background: #fdf3dc; color: var(--a) } .tContract { background: #e8ecf5; color: var(--navy) } .tBankstatement { background: #ece9f8; color: #3c3a86 }
+.lbConf.good { background: #e0f3e8; color: var(--g) } .lbConf.warn { background: #fdf3dc; color: var(--a) }
+.lbStatus { display: inline-flex; align-items: center; gap: 7px } .lbStatus i { width: 7px; height: 7px; border-radius: 50%; background: currentColor }
+.lbStatus.extracted { background: #e0f3e8; color: var(--g) } .lbStatus.needsreview { background: #fdf3dc; color: var(--a) } .lbStatus.processing { background: #e6eefb; color: var(--blue) }
+.lbWhen { color: var(--mut) }
+.lbActs { display: flex; align-items: center; gap: 6px }
+.lbActs button { border: 0; background: transparent; color: var(--blue); padding: 2px; font-size: 14px; letter-spacing: 1px }
+.lbActs button:first-child:not(.on) { color: #7a88a8 }
+.lbFoot { display: flex; justify-content: space-between; align-items: center; margin-top: 14px; padding: 0 4px; color: var(--mut); font-size: 13px }
+.lbPager { display: flex; align-items: center; gap: 14px } .lbPager button { border: 0; background: none; color: var(--navy); font-weight: 600 } .lbPager button:disabled { opacity: .4; cursor: default }
+.lbActions { display: flex; justify-content: flex-end; gap: 10px; margin: 16px 6px 0 }
+.lbActions button { padding: 12px 20px; border: 1px solid #d5dff1; border-radius: 14px; background: #fff; color: var(--blue); font-weight: 600; font-size: 13px }
+.lbActions button:disabled { opacity: .45; cursor: default }
+.lbGrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px }
+.lbGrid .lbRow { display: grid; grid-template-columns: 22px 1fr; gap: 10px 12px; padding: 14px; border: 1px solid #e3e9f4 }
+.lbGrid .lbRow > span:not(.lbName):not(.lbActs) { grid-column: 2 }
+.lbGrid .lbPages, .lbGrid .lbWhen { display: none }
+@media (max-width: 1100px) { .lbBody { grid-template-columns: 1fr } .lbEyebrow { margin-top: 20px } .lbSideCard { min-height: 0 } }
+.lbName > span:last-child { min-width: 0 }
+
+/* Chat (frame 6) */
+.chatPage { position: relative; display: flex; flex-direction: column; width: min(100%, 1440px); min-height: 1024px; height: 100vh; margin: 0 auto; padding: 30px clamp(24px, 4.17vw, 60px) 32px; background: #edf0f9 }
+.chatTagline { margin: 34px 0 14px; color: var(--mut); font-size: 14px }
+.chatBody { display: grid; grid-template-columns: 340px minmax(0, 1fr); gap: 48px; flex: 1; min-height: 0 }
+.chatLib { display: flex; flex-direction: column; min-height: 0; padding: 18px 16px; border: 1px solid #dfe7f5; border-radius: 24px; background: #fff }
+.chatLibHead { display: flex; justify-content: space-between; align-items: baseline; margin: 0 4px 14px }
+.chatLibHead h2 { font-size: 20px } .chatLibHead b { color: var(--blue); font-size: 14px }
+.chatLibList { display: grid; gap: 10px; overflow: auto; min-height: 0 }
+.chatLibList button { display: grid; grid-template-columns: 40px 1fr 18px; align-items: center; gap: 12px; padding: 10px 12px; border: 1.5px solid #dfe7f5; border-radius: 16px; background: #fff; color: var(--navy); text-align: left }
+.chatLibList button.on { border-color: var(--blue); background: #f4f7fd; color: var(--blue) }
+.chatLibList button:disabled { opacity: .5; cursor: default }
+.chatLibList i { display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: #edf1f9; color: var(--blue) }
+.chatLibList strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 13px; color: var(--navy) }
+.chatLibList small { color: var(--mut); font-size: 12px }
+.chatHint { margin: 14px 4px 0; color: var(--mut); font-size: 12px }
+.chatMain { display: flex; flex-direction: column; min-width: 0; min-height: 0 }
+.chatMain h1 { align-self: flex-end; margin-top: -4px; font-size: 32px; letter-spacing: -.01em }
+.chatMain h1 em { color: var(--blue); font-style: normal }
+.chatMsgs { display: flex; flex-direction: column; gap: 18px; flex: 1; min-height: 0; margin-top: 18px; overflow: auto; padding: 2px 2px 12px }
+.chatUser { align-self: flex-end; max-width: 80%; padding: 14px 30px; border-radius: 14px; background: linear-gradient(90deg, #7ba3dc, #4a76b8); color: #fff; font-size: 15px; box-shadow: 0 8px 20px #4a76b83d }
+.chatAnswer { align-self: flex-start; max-width: 66%; padding: 18px 28px 22px; border: 1px solid #dfe7f5; border-radius: 20px; background: #fff; box-shadow: 0 8px 24px #4a76b814 }
+.chatAnswer small { color: var(--blue); font-size: 13px; font-weight: 600 }
+.chatAnswer p { margin: 14px 0 16px; font-size: 16px; line-height: 1.5; white-space: pre-line }
+.chatTyping { color: var(--blue); letter-spacing: 4px }
+.chatSources { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; color: var(--mut); font-size: 13px }
+.chatSources button { padding: 8px 22px; border: 1.5px solid var(--blue); border-radius: 99px; background: #fff; color: var(--blue); font-size: 13px; font-weight: 600 }
+.chatSugg { display: flex; gap: 12px; margin: 8px 0 14px }
+.chatSugg button { padding: 10px 24px; border: 0; border-radius: 99px; background: #f6f8fd; color: var(--blue); font-size: 14px; font-weight: 600 }
+.chatComposer { display: flex; align-items: center; gap: 14px; padding: 12px 14px 12px 24px; border: 1px solid #dfe7f5; border-radius: 22px; background: #fff; color: var(--mut) }
+.chatComposer input { flex: 1; min-width: 0; border: 0; outline: 0; background: transparent; font: inherit; font-size: 15px }
+.chatComposer button { width: 58px; height: 46px; border: 0; border-radius: 14px; background: linear-gradient(135deg, #7ba3dc, #4a76b8); color: #fff; font-size: 18px }
+@media (max-width: 1000px) { .chatPage { height: auto } .chatBody { grid-template-columns: 1fr } .chatAnswer { max-width: 100% } }
+.av.profileAvatar, .recentAvatar.profileAvatar, .batchAvatar.profileAvatar { background: var(--blue) }
+.vb .av.profileAvatar { background: var(--blue) }
+.batchAvatar.profileAvatar { width: 44px; height: 44px; flex-basis: 44px }
+.addDocuments { border-style: solid }
+.recentLogo { width: 52px; height: 31px; border-radius: 0; background: var(--blue) }
+.timelineCheck { color: var(--blue); font-weight: 700 }
+
+/* Fit-to-viewport stage (1440x1024 frames) */
+.fit-workspace { background: #edf0f9 }
+.getStartedStage .chatPage { height: 1024px }
+.getStartedStage .libraryPage, .getStartedStage .recentPage, .getStartedStage .batchPage { height: 1024px; min-height: 0; overflow: hidden }
+.getStartedStage .libraryPage, .getStartedStage .recentPage, .getStartedStage .batchPage { overflow: visible }
+.getStartedStage .recentWaves { left: -100vw; width: calc(100% + 200vw) }
+.getStartedStage .login { height: 1024px; min-height: 0 }
+
+/* Login on the 1440x1024 stage: sizes taken from the Figma frame */
+.vb .getStartedStage .loginL { zoom: 1.33; padding: 108px 67px 0 86px }
+.vb .getStartedStage .loginR .orb.big { width: 618px; right: 42px; top: 218px }
+.vb .getStartedStage .loginR::after { width: 419px; left: 143px; top: 765px; bottom: auto }
+.vb .getStartedStage .loginR .chip { font-size: 15px; padding: 11px 24px }
+.vb .getStartedStage .loginR .loginFileChip { top: 224px; left: 49px }
+.vb .getStartedStage .loginR .loginContractChip { top: 305px; right: 36px }
+.vb .getStartedStage .loginR .loginUserBubble { top: 397px; right: 101px; font-size: 16px; padding: 14px 30px }
+.vb .getStartedStage .loginR .loginAnswerBubble { top: 463px; left: 105px; max-width: 444px; font-size: 16px; padding: 18px 22px }
+.vb .getStartedStage .loginR .loginFieldsCard { top: 553px; left: 105px; max-width: 401px; font-size: 14px; line-height: 1.6; padding: 24px 26px }
+.vb .getStartedStage .loginR .loginNdaChip { left: 29px; top: 886px; bottom: auto }
+.vb .getStartedStage .loginR .loginReportChip { right: 54px; top: 916px; bottom: auto }
+
+/* ---- Layout: one centered column (max 1290px, ~12% gaps at 1726px wide); backgrounds stay full-bleed; pages scroll vertically ---- */
+.homePrototype { height: 100dvh; overflow-x: hidden; overflow-y: auto }
+.prototype:has(.login) { overflow-x: hidden; overflow-y: auto }
+.getStartedViewport { height: auto }
+.libraryPage, .recentPage, .batchPage, .chatPage {
+    width: 100%; max-width: none;
+    padding-left: max(24px, calc((100% - 1290px) / 2));
+    padding-right: max(24px, calc((100% - 1290px) / 2));
+}
+.chatPage { height: 100dvh; min-height: 760px }
+.fit-workspace { background: #fff }
+.prototype:has(.chatPage) { background: #edf0f9 }
+.lbHead, .lbRows .lbRow { grid-template-columns: 22px minmax(0, 3.4fr) 1.4fr .7fr 1fr 1.3fr .9fr 74px }
+.chatLibList button { width: 100%; min-width: 0 }
+.chatLibList button > span { min-width: 0 }
+.chatAnswer { max-width: min(760px, 85%) }
+.recentTitle { left: max(24px, calc((100% - 1290px) / 2)) }
+.recentPage { min-height: max(1024px, 100dvh) }
+.libraryPage.lbPage { min-height: max(1024px, 100dvh) }

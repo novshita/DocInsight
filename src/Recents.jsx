@@ -1,12 +1,14 @@
+import ProfileMenu, { MainTabs } from './ProfileMenu.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { fieldsFor } from './data.js';
 
 const recentFiles = [
-    { id: 1, name: 'Meridian-Logistics-Invoice-8842.pdf', type: 'Invoice', pages: '2 pages', date: '10:42 AM', group: 'TODAY' },
-    { id: 2, name: 'Q3-Financial-Report.pdf', type: 'Report', pages: '18 pages', date: '9:18 AM', group: 'TODAY' },
-    { id: 3, name: 'Atlas-Mutual-NDA.pdf', type: 'NDA', pages: '6 pages', date: 'Yesterday', group: 'TODAY' },
-    { id: 4, name: 'Harbor-Freight-Invoice-7710.pdf', type: 'Invoice', pages: '3 pages', date: 'Yesterday', group: 'YESTERDAY' },
-    { id: 5, name: 'Orion-Services-Agreement.pdf', type: 'Contract', pages: '12 pages', date: 'Oct 2', group: 'THIS WEEK' },
+    { id: 1, name: 'Meridian-Logistics-Invoice-8842.pdf', type: 'Invoice', pages: '16 pages', date: '10:42 AM', group: 'TODAY' },
+    { id: 2, name: 'Q3-Financial-Report.pdf', type: 'Report', pages: '4 pages', date: '3:45 PM', group: 'TODAY' },
+    { id: 3, name: 'Cobalt-Invoice-3391.pdf', type: 'Invoice', pages: '10 pages', date: '6:14 PM', group: 'TODAY' },
+    { id: 4, name: 'Atlas-Mutual-NDA.pdf', type: 'NDA', pages: '3 pages', date: '11:32 AM', group: 'YESTERDAY' },
+    { id: 5, name: 'Northwind-MSA-2026.pdf', type: 'Contract', pages: '22 pages', date: '2:33 PM', group: 'YESTERDAY' },
+    { id: 6, name: 'HDFC-Statement-Sep.pdf', type: 'Bank statement', pages: '2 pages', date: '10:05 AM', group: 'THIS WEEK' },
 ];
 const GROUPS = ['TODAY', 'YESTERDAY', 'THIS WEEK'];
 
@@ -30,7 +32,7 @@ function Timeline({ selected, onSelect }) {
                         <i className="timelineDot" />
                         <span className="timelineIcon"><FileIcon /></span>
                         <span className="timelineCopy"><strong title={file.name}>{file.name}</strong><small>{file.type} · {file.pages}</small></span>
-                        <time>{file.date}</time>
+                        {selected === file.id ? <span className="timelineCheck" aria-label="Selected">✓</span> : <time>{file.date}</time>}
                     </button>)}
                 </section>;
             })}
@@ -40,7 +42,7 @@ function Timeline({ selected, onSelect }) {
 
 function InvoicePaper({ selected, onFieldPointerDown }) {
     const invoice = selected.type === 'Invoice';
-    const dueDate = selected.id === 1 ? '2026-10-28' : selected.id === 4 ? '2026-11-02' : '2026-10-28';
+    const dueDate = selected.id === 1 ? '2026-10-28' : selected.id === 3 ? '2026-11-02' : '2026-10-28';
     const total = selected.id === 1 ? '$48,250.00' : '$32,710.00';
     return (
         <article className={`invoiceSheet ${invoice ? '' : 'genericDocument'}`} aria-label={`${selected.type} document preview`}>
@@ -142,12 +144,8 @@ export default function Recents({ go }) {
         <svg className="recentWaves" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path className="tintWave" d="M0 65C220 14 337 121 565 73s367-20 504 18 245 18 371-14v73H0z" /><path className="blueWave" d="M0 98c206-49 376 22 580-4s336-28 502-1 247 29 358 7v50H0z" /></svg>
         <header className="recentHeader">
             <Brand />
-            <nav className="recentNav" aria-label="Main navigation">
-                <button onClick={() => go('library')}>Library</button>
-                <button className="active" aria-current="page">Recents</button>
-                <button onClick={() => go('workspace')}>Chat</button>
-            </nav>
-            <div className="recentAvatar" aria-label="Novshita A">NA</div>
+            <MainTabs active="recents" go={go} className="recentNav" />
+            <ProfileMenu go={go} className="recentAvatar" />
         </header>
         <section className="recentTitle"><h1>Recents</h1><p>450 documents extracted · tap one to compare</p></section>
 

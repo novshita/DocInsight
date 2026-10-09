@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
-import { DOCS, TYPES, GROUPS, fieldsFor, answer } from './data.js';
+import ProfileMenu, { MainTabs } from './ProfileMenu.jsx';
+import { fieldsFor, answer } from './data.js';
 
 const Logo = ({ sub }) => (
   <div className={'brand' + (sub ? ' brandSub' : '')}>
@@ -7,7 +8,6 @@ const Logo = ({ sub }) => (
     {sub ? <span className="brandName">Document<br />Management</span> : <div><b>STG</b></div>}
   </div>
 );
-const Conf = ({ c }) => <span className={'conf ' + (c < 95 ? 'amber' : 'green')}>{c < 95 && '⚠ '}{c}%</span>;
 const Invoice = () => (
   <div className="paper">
     <div className="ph"><span><i className="sq" />Meridian Logistics</span><span className="inv">INVOICE<small>INV-8842</small></span></div>
@@ -15,17 +15,6 @@ const Invoice = () => (
     <div className="lines"><u /><u /><u /></div>
     <div className="tot"><div><span>Subtotal</span><span>$44,680.00</span></div><div><span>Tax</span><span>$3,570.00</span></div><div><b>Total due (USD)</b><b>$48,250.00</b></div></div>
   </div>
-);
-
-function Fields({ fields, grouped, view }) {
-  if (view === 'json') return <pre className="json">{JSON.stringify(Object.fromEntries(fields.map((f) => [f.k, f.v])), null, 2)}</pre>;
-  const rows = (g) => fields.filter((f) => !g || f.g === g).map((f) => (
-    <div key={f.k} className={'row' + (f.c < 90 ? ' warn' : '')}><code>{f.k}</code><span>{f.v}</span><Conf c={f.c} /></div>));
-  if (grouped) return GROUPS.map((g) => <div className="grp" key={g}><h6>{g}</h6>{rows(g)}</div>);
-  return <div className="tbl"><div className="row head"><span>FIELD</span><span>VALUE</span><span>CONF.</span></div>{rows()}</div>;
-}
-const Toggle = ({ view, set }) => (
-  <div className="toggle"><button className={view === 'table' ? 'on' : ''} onClick={() => set('table')}>Table</button><button className={view === 'json' ? 'on' : ''} onClick={() => set('json')}>{'{ } JSON'}</button></div>
 );
 
 /* ---------------- Login ---------------- */
@@ -120,7 +109,7 @@ export function Home({ v, go, back, canGoBack }) {
           <article className="resultCard jsonCard"><header><b><code>{'{ }'}</code> &nbsp;JSON</b><small>Ready to use</small></header><pre>{`{\n  "vendor": "Meridian Logistics",\n  "invoice_number": "INV-8842",\n  "total_due": 48250.00,\n  "due_date": "2026-10-28"\n}`}</pre></article>
         </div>
       </section>
-      <button className="btn welcomeCta" onClick={() => go('upload')}>Try for free <span>→</span></button>
+      <button className="btn welcomeCta" onClick={() => go('batch')}>Try for free <span>→</span></button>
       <div className="welcomeWave" />
     </div>
   );
@@ -132,7 +121,7 @@ export function Home({ v, go, back, canGoBack }) {
         <p className="lead">Pick a document from your library. STG classifies it, extracts the key fields and lets you ask questions about it.</p>
         <div className="btns">
           <button className="btn" onClick={() => go('workspace')}>Choose from library →</button>
-          <button className="btn ghost" onClick={() => go('upload')}>⬆ Upload a PDF</button>
+          <button className="btn ghost" onClick={() => go('batch')}>⬆ Upload a PDF</button>
         </div>
         <p className="safe">🛡 Documents stay inside your workspace.</p>
       </div>
@@ -149,184 +138,219 @@ export function Home({ v, go, back, canGoBack }) {
 }
 
 /* ---------------- Library ---------------- */
+const LIB_TYPES = ['Invoice', 'Bank statement', 'Report', 'Contract', 'NDA'];
+const LIB_COLLECTIONS = [['All documents', null], ['Invoices', 'Invoice'], ['Bank statements', 'Bank statement'], ['Reports', 'Report'], ['Contracts', 'Contract'], ['NDAs', 'NDA']];
+const LIB_FRAME = [
+  ['Meridian-Logistics-Invoice-8842', 'Invoice', 2, 98, 'Extracted', 'Today', true], ['Q3-Financial-Report', 'Report', 18, 93, 'Extracted', 'Today', false],
+  ['Cobalt-Invoice-3391', 'Invoice', 2, 99, 'Extracted', 'Today', false], ['Atlas-Mutual-NDA', 'NDA', 6, 91, 'Needs review', 'Yesterday', false],
+  ['Northwind-MSA-2026', 'Contract', 22, 90, 'Needs review', 'Yesterday', false], ['HDFC-Statement-Sep', 'Bank statement', 2, 96, 'Extracted', 'Oct 7', true],
+  ['Harbor-Freight-Invoice-7710', 'Invoice', 3, 97, 'Extracted', 'Oct 6', false], ['Orion-Services-Agreement', 'Contract', 12, 94, 'Extracted', 'Oct 5', false],
+];
+const LIB_COUNTS = { Invoice: 182, 'Bank statement': 96, Report: 74, Contract: 58, NDA: 40 };
+const LIB_NAMES = ['Summit', 'Pioneer', 'Nimbus', 'Vertex', 'Lumen', 'Kestrel', 'Aurora', 'Zenith'];
+const LIB_DOCS = (() => {
+  const pool = LIB_TYPES.flatMap((t) => Array(LIB_COUNTS[t] - LIB_FRAME.filter((f) => f[1] === t).length).fill(t));
+  const rest = pool.length;
+  const docs = LIB_FRAME.map(([name, type, pages, conf, status, when, star], i) => ({ id: i + 1, name: name + '.pdf', type, pages, conf, status, when, star }));
+  for (let i = 0; i < rest; i++) {
+    const id = i + 9, type = pool[(i * 7) % rest];
+    const status = id % 41 === 5 && id < 450 ? 'Needs review' : id % 149 === 3 ? 'Processing' : 'Extracted';
+    docs.push({ id, name: `${LIB_NAMES[id % 8]}-${type.replace(' ', '-')}-${1000 + id}.pdf`, type, pages: 1 + ((id * 5) % 20), conf: status === 'Needs review' ? 86 + (id % 5) : 93 + (id % 7), status, when: 'Oct ' + (4 - (id % 4)) + (id > 60 ? ' ' : ''), star: id % 67 === 30 && id < 400 });
+  }
+  return docs;
+})();
+const LIB_SPECIAL = [['Needs review', (d) => d.status === 'Needs review', '#d4a24c'], ['Favorites', (d) => d.star, '#7ba3dc'], ['Processing', (d) => d.status === 'Processing', '#4a76b8']];
+const FolderIcon = () => <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M2.5 5.5a1 1 0 0 1 1-1h4l1.6 1.8h7.4a1 1 0 0 1 1 1v7.7a1 1 0 0 1-1 1h-13a1 1 0 0 1-1-1z" /></svg>;
+const FileIcon = () => <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="M5 2.5h6.5L15 6v11.5H5zM11.5 2.5V6H15" /></svg>;
+const Star = ({ on }) => <svg viewBox="0 0 20 20" width="18" height="18" fill={on ? 'currentColor' : 'none'} stroke="currentColor" strokeWidth="1.5" strokeLinejoin="round" aria-hidden="true"><path d="m10 2.8 2.2 4.6 5 .7-3.6 3.5.9 5-4.5-2.4-4.5 2.4.9-5L2.8 8.1l5-.7z" /></svg>;
+const PAGE_SIZE = 8;
+
 export function Library({ go }) {
   const [query, setQuery] = useState('');
   const [type, setType] = useState('All types');
-  const [selected, setSelected] = useState(1);
-  const documents = DOCS.filter((doc) =>
-    doc.name.toLowerCase().includes(query.toLowerCase()) && (type === 'All types' || doc.type === type),
-  );
-  const selectedDocument = DOCS.find((doc) => doc.id === selected);
+  const [status, setStatus] = useState('Status');
+  const [collection, setCollection] = useState('All documents');
+  const [sort, setSort] = useState('Newest first');
+  const [layout, setLayout] = useState('list');
+  const [page, setPage] = useState(1);
+  const [picked, setPicked] = useState([1, 2, 3]);
+  const [stars, setStars] = useState(() => new Set(LIB_DOCS.filter((d) => d.star).map((d) => d.id)));
+
+  const special = LIB_SPECIAL.find(([n]) => n === collection);
+  const coll = LIB_COLLECTIONS.find(([n]) => n === collection);
+  let docs = LIB_DOCS.filter((d) => d.name.toLowerCase().includes(query.toLowerCase())
+    && (type === 'All types' || d.type === type) && (status === 'Status' || d.status === status)
+    && (special ? special[1]({ ...d, star: stars.has(d.id) }) : !coll?.[1] || d.type === coll[1]));
+  if (sort === 'Oldest first') docs = [...docs].reverse();
+  if (sort === 'Name A–Z') docs = [...docs].sort((a, b) => a.name.localeCompare(b.name));
+  const pages = Math.max(1, Math.ceil(docs.length / PAGE_SIZE));
+  const current = Math.min(page, pages);
+  const rows = docs.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const count = (fn) => LIB_DOCS.filter((d) => fn({ ...d, star: stars.has(d.id) })).length;
+  const reset = (fn) => (e) => { fn(e.target.value); setPage(1); };
+  const togglePick = (id) => setPicked((p) => (p.includes(id) ? p.filter((x) => x !== id) : p.length < 5 ? [...p, id] : p));
+  const toggleStar = (id) => setStars((s) => { const n = new Set(s); n.has(id) ? n.delete(id) : n.add(id); return n; });
+  const downloadJson = () => {
+    const out = Object.fromEntries(LIB_DOCS.filter((d) => picked.includes(d.id)).map((d) => [d.name, Object.fromEntries(fieldsFor(d).map((f) => [f.k, f.v]))]));
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }));
+    a.download = 'library-selection.json'; a.click(); URL.revokeObjectURL(a.href);
+  };
+  const statusClass = (st) => st.toLowerCase().replace(' ', '');
+  const confClass = (c) => (c >= 95 ? 'good' : 'warn');
 
   return (
-    <main className="libraryPage">
+    <main className="libraryPage lbPage">
+      <i className="lbOrb" aria-hidden="true" />
+      <svg className="recentWaves" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path className="tintWave" d="M0 65C220 14 337 121 565 73s367-20 504 18 245 18 371-14v73H0z" /><path className="blueWave" d="M0 98c206-49 376 22 580-4s336-28 502-1 247 29 358 7v50H0z" /></svg>
       <header className="libraryHeader">
         <Logo sub />
-        <nav className="libraryNav" aria-label="Main navigation">
-          <button className="active" aria-current="page">Library</button>
-          <button onClick={() => go('recents')}>Recents</button>
-          <button onClick={() => go('workspace')}>Chat</button>
-        </nav>
-        <div className="av">NA</div>
+        <MainTabs active="library" go={go} className="libraryNav" />
+        <ProfileMenu go={go} className="av" />
       </header>
 
-      <section className="libraryIntro">
-        <div><span className="pill">450 documents</span><h1>Your library</h1><p>Browse and organize your extracted documents.</p></div>
-        <button className="btn" onClick={() => go('upload')}>＋ Upload documents</button>
-      </section>
+      <div className="lbBody">
+        <aside className="lbSide" aria-label="Collections">
+          <small className="lbEyebrow">COLLECTIONS</small>
+          <div className="lbSideCard">
+            <div className="lbSideList">
+              {LIB_COLLECTIONS.map(([name, t]) => (
+                <button key={name} className={collection === name ? 'on' : ''} onClick={() => { setCollection(name); setPage(1); }}>
+                  <FolderIcon /><span>{name}</span><b>{t ? LIB_COUNTS[t] : LIB_DOCS.length}</b>
+                </button>
+              ))}
+            </div>
+            <hr />
+            <div className="lbSideList lbSpecial">
+              {LIB_SPECIAL.map(([name, fn, color]) => (
+                <button key={name} className={collection === name ? 'on' : ''} onClick={() => { setCollection(name); setPage(1); }}>
+                  <i style={{ background: color }} /><span>{name}</span><b>{count(fn)}</b>
+                </button>
+              ))}
+            </div>
+            <div className="lbStorage"><div><span>Storage</span><b>2.1 / 5 GB</b></div><div className="lbBar"><i style={{ width: '42%' }} /></div></div>
+          </div>
+        </aside>
 
-      <section className="libraryCard">
-        <div className="libraryTools">
-          <label className="librarySearch"><span aria-hidden="true">⌕</span><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search documents" /></label>
-          <select value={type} onChange={(event) => setType(event.target.value)} aria-label="Filter documents by type">
-            <option>All types</option>{TYPES.map((item) => <option key={item}>{item}</option>)}
-          </select>
-          <span className="libraryResultCount">{documents.length} shown</span>
-        </div>
-        <div className="libraryTable" role="table" aria-label="Document library">
-          <div className="libraryTableHead" role="row"><span>DOCUMENT</span><span>TYPE</span><span>ADDED</span><span>STATUS</span></div>
-          {documents.slice(0, 12).map((doc) => (
-            <button className={`libraryDocumentRow${selected === doc.id ? ' selected' : ''}`} key={doc.id} onClick={() => setSelected(doc.id)} role="row">
-              <span className="libraryDocName"><i aria-hidden="true">▤</i><strong>{doc.name.endsWith('.pdf') ? doc.name : `${doc.name}.pdf`}</strong></span>
-              <span><i className={`dotc ${doc.type}`} />{doc.type}</span>
-              <span>{doc.when}</span>
-              <span><i className="libraryDone">✓</i> Extracted</span>
-            </button>
-          ))}
-          {!documents.length && <p className="empty">No documents match your search.</p>}
-        </div>
-        <footer className="libraryFooter"><span>{documents.length ? `Showing ${Math.min(documents.length, 12)} of ${documents.length} documents` : 'No documents'}</span><button className="libraryOpenChat" disabled={!selectedDocument} onClick={() => go('workspace')}>Open selected in chat →</button></footer>
-      </section>
+        <section className="lbMain">
+          <h1>Library</h1>
+          <p className="lbSub">{LIB_DOCS.length} documents · pick up to 5 to chat with</p>
+          <div className="lbTools">
+            <label className="lbSearch"><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true"><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></svg><input value={query} onChange={reset(setQuery)} placeholder={`Search ${LIB_DOCS.length} documents...`} /></label>
+            <select className={'lbPill' + (type !== 'All types' ? ' on' : '')} value={type} onChange={reset(setType)} aria-label="Filter by type"><option>All types</option>{LIB_TYPES.map((t) => <option key={t}>{t}</option>)}</select>
+            <select className={'lbPill' + (status !== 'Status' ? ' on' : '')} value={status} onChange={reset(setStatus)} aria-label="Filter by status"><option>Status</option><option>Extracted</option><option>Needs review</option><option>Processing</option></select>
+            <span className="lbSpacer" />
+            <select className="lbSort" value={sort} onChange={(e) => setSort(e.target.value)} aria-label="Sort documents"><option>Newest first</option><option>Oldest first</option><option>Name A–Z</option></select>
+            <div className="lbLayout" role="group" aria-label="Layout">
+              <button className={layout === 'list' ? 'on' : ''} aria-label="List view" onClick={() => setLayout('list')}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round"><path d="M4 5.5h12M4 10h12M4 14.5h12" /></svg></button>
+              <button className={layout === 'grid' ? 'on' : ''} aria-label="Grid view" onClick={() => setLayout('grid')}><svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.6"><rect x="3.5" y="3.5" width="5" height="5" rx="1" /><rect x="11.5" y="3.5" width="5" height="5" rx="1" /><rect x="3.5" y="11.5" width="5" height="5" rx="1" /><rect x="11.5" y="11.5" width="5" height="5" rx="1" /></svg></button>
+            </div>
+          </div>
+
+          <div className="lbCard">
+            {layout === 'list' && <div className="lbHead"><span /><span>NAME</span><span>TYPE</span><span>PAGES</span><span>CONFIDENCE</span><span>STATUS</span><span>ADDED</span><span /></div>}
+            <div className={layout === 'grid' ? 'lbGrid' : 'lbRows'}>
+              {rows.map((d) => (
+                <div key={d.id} className={`lbRow${picked.includes(d.id) ? ' picked' : ''}`}>
+                  <input type="checkbox" checked={picked.includes(d.id)} disabled={!picked.includes(d.id) && picked.length >= 5} onChange={() => togglePick(d.id)} aria-label={`Select ${d.name}`} />
+                  <span className="lbName"><i><FileIcon /></i><span><strong>{d.name}</strong><small>{d.pages} pages</small></span></span>
+                  <span><em className={`lbType t${d.type.replace(' ', '')}`}>{d.type}</em></span>
+                  <span className="lbPages">{d.pages}</span>
+                  <span><em className={`lbConf ${confClass(d.conf)}`}>{d.conf}%</em></span>
+                  <span><em className={`lbStatus ${statusClass(d.status)}`}><i />{d.status}</em></span>
+                  <span className="lbWhen">{d.when}</span>
+                  <span className="lbActs"><button className={stars.has(d.id) ? 'on' : ''} aria-label={stars.has(d.id) ? 'Remove favorite' : 'Add favorite'} onClick={() => toggleStar(d.id)}><Star on={stars.has(d.id)} /></button><button aria-label="More actions">•••</button></span>
+                </div>
+              ))}
+              {!rows.length && <p className="empty">No documents match your search.</p>}
+            </div>
+            <footer className="lbFoot">
+              <span>{docs.length ? `Showing ${(current - 1) * PAGE_SIZE + 1}–${(current - 1) * PAGE_SIZE + rows.length} of ${docs.length}` : 'No documents'}</span>
+              <span className="lbPager"><button disabled={current <= 1} onClick={() => setPage(current - 1)}>‹ Previous</button><b>{current} of {pages}</b><button disabled={current >= pages} onClick={() => setPage(current + 1)}>Next ›</button></span>
+            </footer>
+          </div>
+          <div className="lbActions">
+            <button disabled={picked.length < 2}>⇅ Compare</button>
+            <button disabled={!picked.length} onClick={downloadJson}>⤓ JSON</button>
+          </div>
+        </section>
+      </div>
     </main>
   );
 }
 
-/* ---------------- Upload & extract ---------------- */
-export function Upload({ v, go, back, canGoBack }) {
-  const [step, setStep] = useState(0);
-  const [view, setView] = useState('table');
-  const [saved, setSaved] = useState(false);
-  const fields = fieldsFor(DOCS[0]);
-  const review = fields.filter((f) => f.c < 95).length;
-  useEffect(() => {
-    const a = setTimeout(() => setStep(1), 1200), b = setTimeout(() => setStep(2), 3200);
-    return () => { clearTimeout(a); clearTimeout(b); };
-  }, []);
-  const steps = ['Upload', 'Extract', 'Review & save'];
-  const stages = ['Uploading', 'Reading text (OCR)', 'Classifying document', 'Extracting fields'];
-  return (
-    <div className="up">
-      <div className="rail">
-        <Logo />
-        <button onClick={() => go('recents')}>🕘<small>Recents</small></button>
-        <button className="on" onClick={() => go('library')}>📚<small>Library</small></button>
-        <div className="av">NA</div>
-      </div>
-      <div className="upMain">
-        <div className="upHead">
-          {canGoBack && <button className="backButton" onClick={back}>← <span>Back</span></button>}
-          <h2>Upload &amp; <em>extract</em></h2>
-          <div className="steps">{steps.map((s, i) => (
-            <span key={s} className={i < step + 1 ? 'done' : ''}><i className={'dot' + (i === step ? ' cur' : '')}>{i < step ? '✓' : i + 1}</i>{s}</span>))}</div>
-        </div>
-        <div className="upBody">
-          <div className="upL">
-            {step > 0 && <span className="conf green big">Invoice · 99%</span>}
-            <Invoice />
-            <small className="fname">📄 Meridian-Logistics-Invoice-8842.pdf · 2 pages · 1.2 MB</small>
-          </div>
-          <div className="upM">
-            {v === 'b' ? (
-              <div className="ring"><div className="orb" /><div className="core"><b>{step === 2 ? fields.length : '…'}</b><span>fields</span>{step === 2 && <em>{review} to review</em>}</div></div>
-            ) : (<div className="orb mid" />)}
-            {v === 'b'
-              ? stages.map((t, i) => { const done = step === 2 || (step === 1 && i < 2); return <span key={t} className={'chip st' + i + (done ? '' : ' off')}>{done ? '✔' : '○'} {t}</span>; })
-              : step === 2 && <><span className="chip" style={{ top: '30%' }}>✦ {fields.length} fields extracted</span><span className="chip warnc" style={{ top: '70%' }}>⚠ 1 needs review</span></>}
-            {step < 2 && <p className="busy">{step === 0 ? 'Uploading…' : 'Extracting fields…'}</p>}
-          </div>
-          <div className="upR">
-            {step < 2 ? <div className="card load"><div className="bar2"><i style={{ width: step === 0 ? '30%' : '75%' }} /></div><p>{step === 0 ? 'Uploading your PDF' : 'Reading text and extracting fields'}</p></div> : (
-              <div className="card">
-                <div className="between"><div><h3>Extracted fields</h3><small>Meridian-Logistics-Invoice-8842.pdf</small></div><Toggle view={view} set={setView} /></div>
-                <Fields fields={fields} view={view} />
-                <div className="btns2"><button className="btn ghost sm" onClick={() => go('home')}>🗑 Discard</button>
-                  <button className="btn grow" onClick={() => { setSaved(true); setTimeout(() => go('batch'), 500); }}>{saved ? '✓ Continue to review' : 'Review batch'}</button></div>
-                <small className="cen">Saves {fields.length} fields to the document record</small>
-              </div>)}
-          </div>
-        </div>
-      </div>
-    </div>
-  );
-}
+/* ---------------- Workspace (Chat) ---------------- */
+const CHAT_DOCS = [
+  ['Meridian-Logistics-Invoice-8842.pdf', 'Invoice'], ['Harbor-Freight-Invoice-7710.pdf', 'Invoice'], ['HDFC-Statement-Sep-2026.pdf', 'Bank statement'],
+  ['Q3-Financial-Report.pdf', 'Report'], ['Atlas-Mutual-NDA.pdf', 'NDA'], ['Cobalt-Invoice-3391.pdf', 'Invoice'], ['Northwind-MSA-2026.pdf', 'Contract'],
+];
+const CHAT_SEED = [
+  { r: 'me', t: 'Which invoice is due first, and did I pay either in September?' },
+  { r: 'ai', t: 'Harbor Freight INV-7710 is due first, on 2026-10-14. Meridian INV-8842 ($48,250.00) follows on 2026-10-28.\nYour HDFC statement shows no payment to either vendor in September.', src: ['Harbor-Freight-Invoice-7710.pdf', 'HDFC-Statement-Sep-2026.pdf'] },
+];
+const Check = () => <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 10.5 3.2 3.2L15 6.8" /></svg>;
 
-/* ---------------- Workspace ---------------- */
-export function Workspace({ v, back, canGoBack }) {
-  const [sel, setSel] = useState([1, 2, 3]);
-  const [q, setQ] = useState('');
-  const [tab, setTab] = useState('all');
-  const [type, setType] = useState('Type');
-  const [limit, setLimit] = useState(10);
-  const [active, setActive] = useState(1);
-  const [view, setView] = useState('table');
-  const [saved, setSaved] = useState(false);
+export function Workspace({ go }) {
+  const [sel, setSel] = useState([0, 1, 2]);
   const [input, setInput] = useState('');
   const [busy, setBusy] = useState(false);
-  const [msgs, setMsgs] = useState([{ r: 'ai', t: 'Hi Novshita, I can answer questions across the selected documents. What would you like to know?' }]);
+  const [msgs, setMsgs] = useState(CHAT_SEED);
   const end = useRef();
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth' }); }, [msgs, busy]);
-
-  const list = DOCS.filter((d) => d.name.toLowerCase().includes(q.toLowerCase()) && (tab === 'all' || sel.includes(d.id)) && (type === 'Type' || d.type === type));
-  const toggle = (id) => setSel((s) => (s.includes(id) ? s.filter((x) => x !== id) : [...s, id]));
-  const cur = sel.includes(active) ? active : sel[0];
-  const fields = cur ? fieldsFor(DOCS[cur - 1]) : [];
-  const short = (id) => DOCS[id - 1].name.split('-')[0];
+  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [msgs, busy]);
+  const toggle = (i) => setSel((x) => (x.includes(i) ? x.filter((n) => n !== i) : x.length < 5 ? [...x, i] : x));
   const send = (text) => {
-    if (!text.trim() || busy) return;
+    if (!text.trim() || busy || !sel.length) return;
     setMsgs((m) => [...m, { r: 'me', t: text }]); setInput(''); setBusy(true);
-    setTimeout(() => { const a = answer(text); setMsgs((m) => [...m, { r: 'ai', t: a.t, src: a.src }]); setBusy(false); }, 900);
+    setTimeout(() => {
+      const a = answer(text);
+      setMsgs((m) => [...m, { r: 'ai', t: a.t, src: a.src && [a.src.replace(/^Source: /, '').replace(/, page \d+$/, '')] }]);
+      setBusy(false);
+    }, 900);
   };
+  const short = (n) => (n.length > 28 ? n.slice(0, 26) + '…' : n);
   return (
-    <div className="ws">
-      <section className="panel docs">
-        <div className="ph2">{canGoBack && <button className="backButton" onClick={back}>← <span>Back</span></button>}<Logo /><b className="h">Documents</b><span className="pill">{sel.length}/5 selected</span></div>
-        <input className="search" placeholder="Search 400 documents..." value={q} onChange={(e) => setQ(e.target.value)} />
-        <div className="filters">
-          <div className="seg"><button className={tab === 'all' ? 'on' : ''} onClick={() => setTab('all')}>All</button><button className={tab === 'sel' ? 'on' : ''} onClick={() => setTab('sel')}>Selected</button></div>
-          <select value={type} onChange={(e) => setType(e.target.value)}><option>Type</option>{TYPES.map((t) => <option key={t}>{t}</option>)}</select>
-        </div>
-        <div className="list">{list.slice(0, limit).map((d) => (
-          <label key={d.id} className={'doc' + (sel.includes(d.id) ? ' on' : '')}>
-            <input type="checkbox" checked={sel.includes(d.id)} disabled={!sel.includes(d.id) && sel.length >= 5} onChange={() => toggle(d.id)} />
-            <span><b>{d.name}</b><small><i className={'dotc ' + d.type} />{d.type}<em>{d.when}</em></small></span>
-          </label>))}
-          {!list.length && <p className="empty">No documents match. Clear the search or filter.</p>}
-        </div>
-        <div className="foot"><small>1–{Math.min(limit, list.length)} of {list.length}</small><button className="link" onClick={() => setLimit(limit + 10)}>Load more</button></div>
-      </section>
-
-      <section className="panel chat">
-        <div className="chead"><b>AI Chat</b><span>Meridian invoice: payment terms</span>
-          <button className="btn ghost sm" onClick={() => setMsgs(msgs.slice(0, 1))}>+ New chat</button><div className="av">NA</div></div>
-        <div className="asking"><small>Asking about</small>{sel.map((id) => <span key={id} className="tagx">{DOCS[id - 1].name.slice(0, 14)}… <button onClick={() => toggle(id)}>×</button></span>)}</div>
-        <div className="msgs">
-          {msgs.map((m, i) => (
-            <div key={i} className={'m ' + m.r}><div className={'bub ' + (m.r === 'me' ? 'u' : 'a')}>{m.t}</div>{m.src && <span className="src">📄 {m.src}</span>}</div>))}
-          {busy && <div className="m ai"><div className="bub a typing">● ● ●</div></div>}
-          <div ref={end} />
-        </div>
-        <div className="sugg">{['What is the total due?', 'Compare outstanding amounts across these invoices'].map((s) => <button key={s} onClick={() => send(s)}>✦ {s}</button>)}</div>
-        <div className="composer"><input value={input} placeholder="Ask anything across your documents" onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(input)} /><button onClick={() => send(input)}>↑</button></div>
-      </section>
-
-      <section className="panel fld">
-        <div className="between"><h3>Extracted fields</h3><span className="conf green">Completed</span></div>
-        <small>{cur ? DOCS[cur - 1].name : 'Select a document'}</small>
-        <div className="between tabs"><div>{sel.map((id) => <button key={id} className={'tabp' + (id === cur ? ' on' : '')} onClick={() => setActive(id)}>{short(id)}</button>)}</div><Toggle view={view} set={setView} /></div>
-        <div className="fscroll"><Fields fields={fields} grouped={v === 'b'} view={view} /></div>
-        <button className="btn" onClick={() => { setSaved(true); setTimeout(() => setSaved(false), 1500); }}>{saved ? '✓ Saved' : 'Save'}</button>
-        <small className="cen">Saves {fields.length} fields to the document record</small>
-      </section>
-    </div>
+    <main className="chatPage">
+      <header className="libraryHeader">
+        <Logo sub />
+        <MainTabs active="workspace" go={go} className="libraryNav" />
+        <ProfileMenu go={go} className="av" />
+      </header>
+      <p className="chatTagline">Invoices, bank statements and reports, answered in seconds.</p>
+      <div className="chatBody">
+        <aside className="chatLib" aria-label="Documents to chat with">
+          <div className="chatLibHead"><h2>Library</h2><b>{sel.length} / 5</b></div>
+          <div className="chatLibList">
+            {CHAT_DOCS.map(([name, type], i) => (
+              <button key={name} className={sel.includes(i) ? 'on' : ''} aria-pressed={sel.includes(i)} disabled={!sel.includes(i) && sel.length >= 5} onClick={() => toggle(i)}>
+                <i><FileIcon /></i><span><strong>{name}</strong><small>{type}</small></span>{sel.includes(i) && <Check />}
+              </button>
+            ))}
+          </div>
+          <small className="chatHint">Select up to 5 documents to chat with.</small>
+        </aside>
+        <section className="chatMain">
+          <h1>Chat with your <em>documents</em></h1>
+          <div className="chatMsgs" aria-live="polite">
+            {msgs.map((m, i) => m.r === 'me'
+              ? <div key={i} className="chatUser">{m.t}</div>
+              : (
+                <div key={i} className="chatAnswer">
+                  <small>✦ STG answer</small>
+                  <p>{m.t}</p>
+                  {m.src && <div className="chatSources"><span>Sources</span>{m.src.map((n) => <button key={n} onClick={() => go('library')}>{short(n)}</button>)}</div>}
+                </div>
+              ))}
+            {busy && <div className="chatAnswer chatTyping">● ● ●</div>}
+            <div ref={end} />
+          </div>
+          <div className="chatSugg">{['What is the total due?', 'Summarize September spending'].map((q) => <button key={q} onClick={() => send(q)}>✦ {q}</button>)}</div>
+          <div className="chatComposer">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 9-6.3 6.3a3.2 3.2 0 0 1-4.5-4.5l6.6-6.6a2.1 2.1 0 0 1 3 3L8.2 13.8a1.1 1.1 0 0 1-1.5-1.5L12.5 6.5" /></svg>
+            <input value={input} placeholder={`Ask anything across your ${sel.length} selected documents`} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(input)} />
+            <button aria-label="Send" onClick={() => send(input)}>→</button>
+          </div>
+        </section>
+      </div>
+    </main>
   );
 }
