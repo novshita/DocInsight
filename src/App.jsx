@@ -9,16 +9,18 @@ const SCREENS = { login: Login, home: Home, workspace: Workspace, batch: BatchRe
 const FIT = ['login', 'home'];
 const CANVAS_W = 1440, CANVAS_H = 1024, MAX_SCALE = 0.977;
 const FLUID_H = 1000; // shortest window height (px) at which the fluid screens show at 100%; shorter windows shrink them
-const canvasScale = () => Math.min(window.innerWidth / CANVAS_W, window.innerHeight / CANVAS_H, MAX_SCALE);
+// Home's content ends ~940px down its 1440x1024 canvas, so it can be scaled up a little more than login
+const CANVAS_USED_H = { home: 940 };
+const canvasScale = (screen, w, h) => Math.min(w / CANVAS_W, h / (CANVAS_USED_H[screen] || CANVAS_H), MAX_SCALE);
 
 export default function App() {
   const v = 'b'; // Option A is parked until the Option B prototype is finished
   const [s, setS] = useState(() => (location.hash.slice(1) in SCREENS ? location.hash.slice(1) : 'login'));
   const [history, setHistory] = useState([]);
-  const [homeScale, setHomeScale] = useState(canvasScale);
-  const [winH, setWinH] = useState(window.innerHeight);
+  const [win, setWin] = useState({ w: window.innerWidth, h: window.innerHeight });
+  const winH = win.h;
   useEffect(() => {
-    const updateHomeScale = () => { setHomeScale(canvasScale()); setWinH(window.innerHeight); };
+    const updateHomeScale = () => setWin({ w: window.innerWidth, h: window.innerHeight });
     window.addEventListener('resize', updateHomeScale);
     return () => window.removeEventListener('resize', updateHomeScale);
   }, []);
@@ -35,6 +37,7 @@ export default function App() {
   };
 
   const Screen = SCREENS[s];
+  const homeScale = canvasScale(s, win.w, win.h);
   const fit = Math.min(1, winH / FLUID_H);
   if (FIT.includes(s)) {
     return (

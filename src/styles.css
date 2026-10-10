@@ -5574,3 +5574,45 @@ select {
 .lbRows .lbRow { min-height: 0; align-self: stretch }
 .lbGrid { flex: 1; min-height: 0; overflow: auto; align-content: start }
 .lbActions { margin-top: 14px }
+
+/* Home header lines up with the other screens' column edges */
+.fixedCanvas .welcomeHead { top: 36px; left: 60px; right: 60px }
+
+/* Brand lockup: same bold weight as the login page on every screen */
+.fixedCanvas .welcomeBrandGroup .brandName, .recentBrand, .batchBrand { font-weight: 700; color: var(--mut); line-height: 1.15 }
+.fixedCanvas .welcomeBrandGroup .brandSub .logo, .recentLogo, .batchLogo { font-weight: 700; letter-spacing: -.4px }
+
+/* Review screen (frame 3): text sizes matched to the other screens */
+.batchPage .batchBrand { font-size: 15px }
+.batchPage .batchLogo { width: 52px; height: 31px; font-size: 18px }
+.batchIntro h1 { font-size: 54px; line-height: 1.05 }
+.batchIntro p { margin-top: 10px; font-size: 16px }
+.batchPage .cardHeading h2 { font-size: 22px }
+.batchPage .fileCount { padding: 6px 12px; font-size: 12px }
+.batchPage .documentRow { min-height: 76px; gap: 12px; padding: 10px 14px }
+.batchPage .documentDetails strong { font-size: 14px }
+.batchPage .typeChip, .batchPage .batchStatus { font-size: 12px; padding-top: 4px; padding-bottom: 4px }
+.batchPage .selectedFile strong { font-size: 16px }
+.batchPage .selectedFile span { font-size: 13px }
+.batchPage .viewToggle button { padding: 8px 16px; font-size: 13px }
+.batchPage .fieldTableHead { min-height: 36px; font-size: 11px }
+.batchPage .fieldTableRow { min-height: 42px }
+.batchPage .fieldTableRow code { font-size: 13px }
+.batchPage .fieldValue { font-size: 14px }
+.batchPage .confidenceBadge { min-height: 24px; font-size: 12px; padding: 0 10px }
+.batchPage .jsonPreview { min-height: 50px; font-size: 14px }
+.batchPage .jsonPreview small { font-size: 12px }
+.batchPage .addDocuments { min-height: 50px; font-size: 15px }
+.batchPage .actionBar { min-height: 76px }
+.batchPage .libraryLink { font-size: 16px; padding: 14px 22px }
+.batchPage .actionDropdown summary { font-size: 14px }
+.batchPage .actionDropdown small { font-size: 11px }
+.batchPage .discardButton, .batchPage .primaryButton { font-size: 15px; min-height: 50px; padding-left: 22px; padding-right: 22px }
+.batchPage { padding-top: 30px }
+.batchPage .jsonPreview strong { font-size: 14px }
+.batchPage .actionDropdown summary strong { font-size: 14px }
+.batchPage .libraryLink { gap: 22px; color: var(--navy) }
+.batchPage .libraryBankIcon { flex: none; color: var(--blue) }
+.batchPage .exportDropdown summary { gap: 28px }
+.batchPage .exportFolderIcon { flex: none; color: var(--blue) }
+.batchPage .exportDropdown summary strong { font-size: 16px }
