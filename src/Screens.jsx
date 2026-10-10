@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import ProfileMenu, { MainTabs } from './ProfileMenu.jsx';
+import PdfViewer, { FloatPdf } from './PdfViewer.jsx';
 import { fieldsFor, answer } from './data.js';
 
 const Logo = ({ sub }) => (
@@ -297,7 +298,27 @@ export function Workspace({ go }) {
   const [msgs, setMsgs] = useState(CHAT_SEED);
   const end = useRef();
   useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [msgs, busy]);
-  const toggle = (i) => setSel((x) => (x.includes(i) ? x.filter((n) => n !== i) : x.length < 5 ? [...x, i] : x));
+  const [open, setOpen] = useState([]);
+  const [viewer, setViewer] = useState(false);
+  const [popped, setPopped] = useState([]);
+  // Selecting a document adds it to the chat and opens it in the viewer; deselecting removes it from both.
+  const toggle = (i) => {
+    if (sel.includes(i)) { setSel((x) => x.filter((n) => n !== i)); setOpen((o) => o.filter((n) => n !== i)); setPopped((p) => p.filter((n) => n !== i)); return; }
+    if (sel.length >= 5) return;
+    setSel((x) => [...x, i]); setOpen((o) => [...o, i]); setViewer(true);
+  };
+  const toggleOpen = (i) => {
+    if (open.includes(i)) { setOpen((o) => o.filter((n) => n !== i)); setPopped((p) => p.filter((n) => n !== i)); } else setOpen((o) => [...o, i]);
+  };
+  const popOut = (i) => { setOpen((o) => (o.includes(i) ? o : [...o, i])); setPopped((p) => (p.includes(i) ? p : [...p, i])); };
+  const dock = (i) => setPopped((p) => p.filter((n) => n !== i));
+  const showSource = (name) => {
+    const i = CHAT_DOCS.findIndex(([n]) => n === name);
+    if (i < 0 || (!sel.includes(i) && sel.length >= 5)) return;
+    if (!sel.includes(i)) setSel((x) => [...x, i]);
+    setOpen((o) => (o.includes(i) ? o : [...o, i])); setViewer(true);
+  };
+  const viewDocs = sel.map((i) => ({ i, name: CHAT_DOCS[i][0], type: CHAT_DOCS[i][1] }));
   const send = (text) => {
     if (!text.trim() || busy || !sel.length) return;
     setMsgs((m) => [...m, { r: 'me', t: text }]); setInput(''); setBusy(true);
@@ -318,7 +339,7 @@ export function Workspace({ go }) {
       <p className="chatTagline">Invoices, bank statements and reports, answered in seconds.</p>
       <div className="chatBody">
         <aside className="chatLib" aria-label="Documents to chat with">
-          <div className="chatLibHead"><h2>Library</h2><b>{sel.length} / 5</b></div>
+          <div className="chatLibHead"><h2>Library</h2><b>{sel.length} / 5</b>{sel.length > 0 && <button className="chatViewBtn" onClick={() => { setOpen(sel); setViewer(true); }}>View PDFs</button>}</div>
           <div className="chatLibList">
             {CHAT_DOCS.map(([name, type], i) => (
               <button key={name} className={sel.includes(i) ? 'on' : ''} aria-pressed={sel.includes(i)} disabled={!sel.includes(i) && sel.length >= 5} onClick={() => toggle(i)}>
@@ -329,6 +350,7 @@ export function Workspace({ go }) {
           <small className="chatHint">Select up to 5 documents to chat with.</small>
         </aside>
         <section className="chatMain">
+          {viewer && open.some((i) => !popped.includes(i)) && <PdfViewer docs={viewDocs} open={open} popped={popped} onToggle={toggleOpen} onPop={popOut} />}
           <h1>Chat with your <em>documents</em></h1>
           <div className="chatMsgs" aria-live="polite">
             {msgs.map((m, i) => m.r === 'me'
@@ -337,7 +359,7 @@ export function Workspace({ go }) {
                 <div key={i} className="chatAnswer">
                   <small>✦ STG answer</small>
                   <p>{m.t}</p>
-                  {m.src && <div className="chatSources"><span>Sources</span>{m.src.map((n) => <button key={n} onClick={() => go('library')}>{short(n)}</button>)}</div>}
+                  {m.src && <div className="chatSources"><span>Sources</span>{m.src.map((n) => <button key={n} onClick={() => showSource(n)}>{short(n)}</button>)}</div>}
                 </div>
               ))}
             {busy && <div className="chatAnswer chatTyping">● ● ●</div>}
@@ -351,6 +373,7 @@ export function Workspace({ go }) {
           </div>
         </section>
       </div>
+      {viewDocs.filter((d) => popped.includes(d.i) && open.includes(d.i)).map((d, slot) => <FloatPdf key={d.i} doc={d} slot={slot} onDock={() => dock(d.i)} onClose={() => toggleOpen(d.i)} />)}
     </main>
   );
 }
