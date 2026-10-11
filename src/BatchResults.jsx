@@ -1,4 +1,4 @@
-import ProfileMenu from './ProfileMenu.jsx';
+import ProfileMenu, { BrandLink } from './ProfileMenu.jsx';
 import { useMemo, useState } from 'react';
 import { DOCS, fieldsFor } from './data.js';
 
@@ -40,7 +40,7 @@ export default function BatchResults({ go, back, canGoBack }) {
             <header className="batchHeader">
                 <div className="batchBrandGroup">
                     {canGoBack && <button className="backButton" onClick={back} aria-label="Go back">← <span>Back</span></button>}
-                    <Brand />
+                    <BrandLink go={go}><Brand /></BrandLink>
                 </div>
                 <div className="batchHeaderRight"><ProfileMenu go={go} className="batchAvatar" /></div>
             </header>

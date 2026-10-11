@@ -1,4 +1,4 @@
-import ProfileMenu, { MainTabs } from './ProfileMenu.jsx';
+import ProfileMenu, { BrandLink, MainTabs } from './ProfileMenu.jsx';
 import { useMemo, useRef, useState } from 'react';
 import { fieldsFor } from './data.js';
 
@@ -143,7 +143,7 @@ export default function Recents({ go }) {
         <div className="recentOrbs" aria-hidden="true"><i className="orbTop" /><i className="orbBlueLight" /></div>
         <svg className="recentWaves" viewBox="0 0 1440 150" preserveAspectRatio="none" aria-hidden="true"><path className="tintWave" d="M0 65C220 14 337 121 565 73s367-20 504 18 245 18 371-14v73H0z" /><path className="blueWave" d="M0 98c206-49 376 22 580-4s336-28 502-1 247 29 358 7v50H0z" /></svg>
         <header className="recentHeader">
-            <Brand />
+            <BrandLink go={go}><Brand /></BrandLink>
             <MainTabs active="recents" go={go} className="recentNav" />
             <ProfileMenu go={go} className="recentAvatar" />
         </header>

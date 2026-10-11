@@ -2,6 +2,12 @@ import { useEffect, useRef, useState } from 'react';
 
 export const EMAIL = 'novshita.a@stglabs.in';
 
+// Wraps the STG logo / product name: clicking it returns to the login page.
+export function BrandLink({ go, children }) {
+  const toLogin = () => go('login', { reset: true });
+  return <div className="brandLink" role="link" tabIndex={0} aria-label="STG Document Management, go to login" onClick={toLogin} onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toLogin(); } }}>{children}</div>;
+}
+
 export function MainTabs({ active, go, className }) {
   return (
     <nav className={className} aria-label="Main navigation">
