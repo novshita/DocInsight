@@ -5877,3 +5877,9 @@ select {
 .prototype { position: relative; z-index: 1 }
 @media (prefers-reduced-motion: reduce) { .bgWave, .bgBlob { animation: none !important } }
 .bgBlob { width: 420px; height: 420px; right: -150px; top: -170px; opacity: .5 }
+
+/* Profile menu always opens on top of the page content, aligned to the avatar's right edge */
+.libraryHeader, .recentHeader, .batchHeader, .welcomeHead { position: relative; z-index: 60 }
+.fixedCanvas .welcomeHead { z-index: 60 }
+.profileWrap { z-index: 61 }
+.profileMenu { right: 0; left: auto; z-index: 62; width: 260px }
