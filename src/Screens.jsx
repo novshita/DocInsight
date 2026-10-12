@@ -250,6 +250,13 @@ export function Home({ v, go, back, canGoBack }) {
         <div className="sampleColumn">
           <small className="eyebrow">YOUR DOCUMENTS</small>
           <div className="sampleHalo" />
+          <div className="docFan" aria-hidden="true">
+            
+            {[['DOCX', 'f1'], ['XLSX', 'f2'], ['JPG', 'f3'], ['CSV', 'f4']].map(([label, cls]) => (
+              <div key={label} className={'fanSheet ' + cls}><em>{label}</em><i /><i /><i /><i /></div>
+            ))}
+            <span className="fanGlint" />
+          </div>
           <article className="sampleInvoice">
             <small><span className="hlTxt" data-id="src-vendor">MERIDIAN LOGISTICS</span></small><h3>Invoice</h3><span><span className="hlTxt" data-id="src-invno">INV-8842</span></span>
             <hr /><p>Freight &amp; logistics services<br /><span className="hlTxt" data-id="src-due">Due 28 Oct 2026</span> · Net 30</p>

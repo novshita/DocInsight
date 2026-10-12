@@ -5836,3 +5836,26 @@ select {
 .fixedCanvas .workflowConnectors path.wireTrace.rest { opacity: .25 }
 .flowFade .flowVal, .flowFade .flowSub, .flowFade .jl .t, .flowFade .hlTxt::after { opacity: 0; transition: opacity .6s ease }
 .fixedCanvas.flowFade .workflowConnectors path.wireTrace { opacity: 0 }
+
+/* Home: document fan behind the invoice (original artwork) */
+.docFan { position: absolute; left: -26px; top: 40px; width: 260px; height: 260px; z-index: 0; pointer-events: none }
+.docFan .docRing { position: absolute; left: -30px; top: -30px; width: 320px; height: 320px; overflow: visible; animation: ringSpin 40s linear infinite }
+.docRing circle:first-child { fill: none; stroke: #b9c9e8; stroke-width: 1.2; stroke-dasharray: 3 7 }
+.docRing .dot { fill: #7ba3dc } .docRing .dot.b { fill: #b9c9e8 } .docRing .dot.c { fill: #4a76b8 }
+@keyframes ringSpin { to { transform: rotate(360deg) } }
+.fanSheet { position: absolute; left: 32px; top: 28px; width: 192px; height: 226px; padding: 38px 16px 0; border: 1px solid #cfdaf0; border-radius: 12px; background: linear-gradient(160deg, #f4f7fd, #e3ebf8); box-shadow: 0 10px 22px #4a76b81f; transform-origin: 50% 100%; display: grid; align-content: start; gap: 9px }
+.fanSheet i { display: block; height: 5px; border-radius: 3px; background: #d3def2 } .fanSheet i:nth-of-type(2) { width: 78% } .fanSheet i:nth-of-type(3) { width: 90% } .fanSheet i:nth-of-type(4) { width: 52% }
+.fanSheet em { position: absolute; top: -1px; padding: 4px 11px 5px; border-radius: 0 0 9px 9px; border: 1px solid #cfdaf0; border-top: 0; background: #fff; color: #4a76b8; font-style: normal; font-size: 9px; font-weight: 700; letter-spacing: .08em }
+.fanSheet.f1 { transform: rotate(-24deg) translateX(-10px); background: linear-gradient(160deg, #e9e6fb, #d8d4f4); animation: fan1 7s ease-in-out infinite } .f1 em { left: 14px }
+.fanSheet.f2 { transform: rotate(-12deg); background: linear-gradient(160deg, #e4ecfb, #d3e0f6); animation: fan2 7s ease-in-out infinite } .f2 em { left: 52px }
+.fanSheet.f3 { transform: rotate(10deg); background: linear-gradient(160deg, #e1f1f3, #cfe6ea); animation: fan3 7s ease-in-out infinite } .f3 em { right: 52px }
+.fanSheet.f4 { transform: rotate(21deg) translateX(10px); background: linear-gradient(160deg, #eef0fa, #dfe3f5); animation: fan4 7s ease-in-out infinite } .f4 em { right: 14px }
+@keyframes fan1 { 0%, 100% { transform: rotate(-24deg) translateX(-10px) } 50% { transform: rotate(-28deg) translateX(-14px) } }
+@keyframes fan2 { 0%, 100% { transform: rotate(-12deg) } 50% { transform: rotate(-15deg) } }
+@keyframes fan3 { 0%, 100% { transform: rotate(10deg) } 50% { transform: rotate(13deg) } }
+@keyframes fan4 { 0%, 100% { transform: rotate(21deg) translateX(10px) } 50% { transform: rotate(25deg) translateX(14px) } }
+.fanGlint { position: absolute; left: 32px; top: 28px; width: 192px; height: 226px; border-radius: 12px; background: linear-gradient(105deg, #fff0 40%, #ffffffaa 50%, #fff0 60%); background-size: 300% 100%; animation: fanGlint 5s ease-in-out infinite; mix-blend-mode: overlay; opacity: .0 }
+@keyframes fanGlint { 0% { background-position: 120% 0 } 100% { background-position: -120% 0 } }
+.fixedCanvas .sampleInvoice { z-index: 1 }
+@media (prefers-reduced-motion: reduce) { .docFan *, .docFan { animation: none !important } }
+.docFan { top: 28px } .fanSheet { transform-origin: 50% 88% }
