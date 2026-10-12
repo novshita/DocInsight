@@ -5883,3 +5883,15 @@ select {
 .fixedCanvas .welcomeHead { z-index: 60 }
 .profileWrap { z-index: 61 }
 .profileMenu { right: 0; left: auto; z-index: 62; width: 260px }
+
+/* Recents: full screen toggle on the comparison card */
+.revealCardHeader { gap: 10px }
+.fullToggle { display: grid; place-items: center; flex: none; width: 36px; height: 36px; margin-left: auto; border: 1px solid #dfe7f5; border-radius: 10px; background: #fff; color: var(--blue); transition: background-color .2s ease, box-shadow .2s ease }
+.fullToggle:hover { background: #edf2fb; box-shadow: 0 4px 12px #4a76b81f }
+.fullToggle svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round }
+.recentMainCard:fullscreen { padding: 28px 36px; border-radius: 0; background: #fff; overflow: hidden; transform: none }
+.recentMainCard:fullscreen .revealStage { flex: 1 1 0; min-height: 0 }
+.recentMainCard:fullscreen::backdrop { background: #f4f7fd }
+.revealCanvas { position: absolute; inset: 0; transform-origin: 50% 50% }
+.recentMainCard:fullscreen .revealStage { display: grid; place-items: center }
+.recentMainCard:fullscreen .revealCanvas { position: relative; inset: auto; width: 892px; height: 560px; flex: none }

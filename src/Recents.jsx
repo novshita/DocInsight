@@ -1,5 +1,5 @@
 import ProfileMenu, { BrandLink, MainTabs } from './ProfileMenu.jsx';
-import { useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { fieldsFor } from './data.js';
 
 const recentFiles = [
@@ -70,7 +70,6 @@ function InvoicePaper({ selected, onFieldPointerDown }) {
                 <div className="highlightBox totalHighlight" onPointerDown={onFieldPointerDown}><span>TOTAL DUE</span><strong>{total}</strong></div>
             </div>
             <div className="invoiceFooter"><span>Thank you for your business</span><span>Page 1 of 2</span></div>
-            <span className="scanLabel">OCR source · Page 1</span>
         </article>
     );
 }
@@ -123,6 +122,23 @@ export default function Recents({ go }) {
     const [view, setView] = useState('table');
     const [split, setSplit] = useState(50);
     const revealRef = useRef(null);
+    const cardRef = useRef(null);
+    const [full, setFull] = useState(false);
+    const stageRef = useRef(null);
+    const [fit, setFit] = useState(1);
+    // Native full screen on the comparison card (Esc or the same button exits).
+    useEffect(() => {
+        // the 892x560 comparison canvas is scaled to fill the full-screen stage
+        const measure = () => {
+            const st = stageRef.current;
+            if (st) setFit(Math.max(1, Math.min(st.clientWidth / 892, st.clientHeight / 560)));
+        };
+        const sync = () => { setFull(document.fullscreenElement === cardRef.current); requestAnimationFrame(measure); };
+        document.addEventListener('fullscreenchange', sync);
+        window.addEventListener('resize', measure);
+        return () => { document.removeEventListener('fullscreenchange', sync); window.removeEventListener('resize', measure); };
+    }, []);
+    const toggleFull = () => { if (document.fullscreenElement) document.exitFullscreen(); else cardRef.current?.requestFullscreen?.(); };
     const selected = recentFiles.find((file) => file.id === selectedId) || recentFiles[0];
     const sourceDoc = selected;
     const fields = useMemo(() => fieldsFor(sourceDoc), [sourceDoc]);
@@ -151,15 +167,21 @@ export default function Recents({ go }) {
 
         <div className="recentLayout">
             <Timeline selected={selectedId} onSelect={setSelectedId} />
-            <section className="recentMainCard" aria-label="Document reveal comparison">
+            <section className={`recentMainCard${full ? ' isFull' : ''}`} ref={cardRef} aria-label="Document reveal comparison">
                 <header className="revealCardHeader">
                     <div className="revealDocumentTitle"><h2>{selected.name}</h2><p>Drag the reveal handle to compare the source document with its extracted data.</p></div>
+                    <button className="fullToggle" onClick={toggleFull} aria-label={full ? 'Exit full screen' : 'View full screen'} title={full ? 'Exit full screen (Esc)' : 'View full screen'}>
+                        {full
+                            ? <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M8 3v4a1 1 0 0 1-1 1H3M12 3v4a1 1 0 0 0 1 1h4M8 17v-4a1 1 0 0 0-1-1H3M12 17v-4a1 1 0 0 1 1-1h4" /></svg>
+                            : <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M3 8V4a1 1 0 0 1 1-1h4M17 8V4a1 1 0 0 0-1-1h-4M3 12v4a1 1 0 0 0 1 1h4M17 12v4a1 1 0 0 1-1 1h-4" /></svg>}
+                    </button>
                     <div className="revealToggle" role="tablist" aria-label="Preview format">
                         <button className={view === 'table' ? 'active' : ''} role="tab" aria-selected={view === 'table'} onClick={() => setView('table')}>Table</button>
                         <button className={view === 'json' ? 'active' : ''} role="tab" aria-selected={view === 'json'} onClick={() => setView('json')}>{'{ }'} JSON</button>
                     </div>
                 </header>
-                <div className="revealStage" ref={revealRef}>
+                <div className="revealStage" ref={stageRef}>
+                    <div className="revealCanvas" ref={revealRef} style={full ? { transform: `scale(${fit})` } : undefined}>
                     <div className="revealLabel beforeLabel">BEFORE <span>Original PDF</span></div>
                     <div className="revealLabel afterLabel">AFTER <span>Extracted data</span></div>
                     <InvoicePaper selected={selected} />
@@ -172,6 +194,7 @@ export default function Recents({ go }) {
                     </div>
                     <div className="revealDivider" style={{ left: `${split}%` }} aria-hidden="true"><span className="dividerLine" /><span className="dividerHandle">‹ <i>›</i></span></div>
                     <input className="revealRange" type="range" min="2" max="98" value={split} onChange={(event) => setSplit(Number(event.target.value))} onKeyDown={onSliderKeyDown} aria-label="Reveal extracted fields" aria-valuetext={`${Math.round(split)} percent reveal position`} />
+                    </div>
                 </div>
                 <Pipeline />
                 <div className="revealActions"><button className="downloadButton" onClick={() => downloadJson(fields, selected.name)}><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2.5v9m0 0 3.5-3.5M10 11.5 6.5 8M3 13.5v3h14v-3" /></svg>Download JSON</button><button className="workspaceButton" onClick={() => go('workspace')}>Open in workspace <span>→</span></button></div>
