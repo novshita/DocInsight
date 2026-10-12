@@ -5810,3 +5810,29 @@ select {
 @media (prefers-reduced-motion: reduce) { .demoCursor, .demoStatus .st i, .caret { animation: none !important } }
 .loginAnswerBubble .typed mark { padding: 0 }
 .loginAnswerBubble.hlOn .typed mark { box-shadow: 0 0 0 2px #cfe0fa }
+
+/* How it works: text travels along the wires */
+.hlTxt { position: relative }
+.hlTxt::after { content: ''; position: absolute; inset: -2px -4px; border: 1.5px solid #4a76b8; border-radius: 4px; background: #4a76b81a; opacity: 0; transition: opacity .3s ease; pointer-events: none }
+.hlTxt.on::after { opacity: 1 }
+.flowTokens { position: absolute; inset: 0; z-index: 2; pointer-events: none }
+.flowToken { position: absolute; left: 0; top: 0; padding: 4px 9px; border-radius: 99px; background: #4a76b8; color: #fff; font: 11px/1.2 ui-monospace, Menlo, monospace; white-space: nowrap; opacity: 0; will-change: transform, opacity; box-shadow: 0 4px 12px #4a76b855 }
+.extractHalo { transition: transform .18s ease-out; cursor: pointer }
+.extractHalo.pulse { transform: scale(1.04) }
+.flowSub { opacity: 0; transition: opacity .4s ease }
+.flowSub.on { opacity: 1 }
+.resultRow { position: relative }
+.resultRow > * { position: relative; z-index: 1 }
+.resultRow::after { content: ''; position: absolute; inset: 0; z-index: 0; background: #dbe6f7; opacity: 0; transition: opacity .35s ease; pointer-events: none }
+.resultRow.flash::after { opacity: .9 }
+.flowVal { opacity: 0; transform: translateY(6px); transition: opacity .4s ease, transform .4s ease }
+.flowVal.on { opacity: 1; transform: none }
+.jsonCard pre .jb, .jsonCard pre .jl { display: block; white-space: pre }
+.jsonCard pre .jl { position: relative }
+.jsonCard pre .jl .g { visibility: hidden }
+.jsonCard pre .jl .t { position: absolute; left: 0; top: 0; white-space: pre }
+.fixedCanvas .workflowConnectors path.wireTrace { stroke: #4a76b8; vector-effect: none; stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 1; opacity: .9; transition: stroke-dashoffset .9s linear, opacity .6s ease }
+.fixedCanvas .workflowConnectors path.wireTrace.drawn { stroke-dashoffset: 0 }
+.fixedCanvas .workflowConnectors path.wireTrace.rest { opacity: .25 }
+.flowFade .flowVal, .flowFade .flowSub, .flowFade .jl .t, .flowFade .hlTxt::after { opacity: 0; transition: opacity .6s ease }
+.fixedCanvas.flowFade .workflowConnectors path.wireTrace { opacity: 0 }

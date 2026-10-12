@@ -1,6 +1,7 @@
 import { useState, useEffect, useRef } from 'react';
 import ProfileMenu, { BrandLink, MainTabs } from './ProfileMenu.jsx';
 import PdfViewer, { FloatPdf } from './PdfViewer.jsx';
+import useHomeFlow from './HomeFlow.jsx';
 import { fieldsFor, answer } from './data.js';
 
 const Logo = ({ sub }) => (
@@ -223,8 +224,10 @@ export function Login({ v, go, back, canGoBack }) {
 
 /* ---------------- Home ---------------- */
 export function Home({ v, go, back, canGoBack }) {
+  const flowRoot = useRef(null);
+  useHomeFlow(flowRoot);
   if (v === 'b') return (
-    <div className="home homeB fixedCanvas">
+    <div className="home homeB fixedCanvas" ref={flowRoot}>
       <header className="welcomeHead">
         <div className="welcomeBrandGroup">{canGoBack && <button className="backButton" onClick={back}>← <span>Back</span></button>}<BrandLink go={go}><Logo sub /></BrandLink></div>
         <span className="signedIn"><i>✓</i> You’re signed in. Let’s get started.</span>
@@ -237,33 +240,44 @@ export function Home({ v, go, back, canGoBack }) {
       </section>
       <section className="welcomeWorkflow">
         <svg className="workflowConnectors" viewBox="0 0 1100 440" preserveAspectRatio="none" aria-hidden="true">
-          <path d="M235 180 C285 180 310 210 365 210" />
-          <path d="M640 210 C690 210 705 105 750 105" />
-          <path d="M640 210 C690 210 705 335 750 335" />
+          <path id="wire-in" d="M235 180 C285 180 310 210 365 210" />
+          <path id="wire-table" d="M640 210 C690 210 705 105 750 105" />
+          <path id="wire-json" d="M640 210 C690 210 705 335 750 335" />
+          <path className="wireTrace" data-trace="wire-in" pathLength="1" d="M235 180 C285 180 310 210 365 210" />
+          <path className="wireTrace" data-trace="wire-table" pathLength="1" d="M640 210 C690 210 705 105 750 105" />
+          <path className="wireTrace" data-trace="wire-json" pathLength="1" d="M640 210 C690 210 705 335 750 335" />
         </svg>
         <div className="sampleColumn">
           <small className="eyebrow">YOUR DOCUMENTS</small>
           <div className="sampleHalo" />
           <article className="sampleInvoice">
-            <small>MERIDIAN LOGISTICS</small><h3>Invoice</h3><span>INV-8842</span>
-            <hr /><p>Freight &amp; logistics services<br />Due 28 Oct 2026 · Net 30</p>
-            <small className="totalLabel">TOTAL DUE</small><strong>$48,250.00</strong>
+            <small><span className="hlTxt" data-id="src-vendor">MERIDIAN LOGISTICS</span></small><h3>Invoice</h3><span><span className="hlTxt" data-id="src-invno">INV-8842</span></span>
+            <hr /><p>Freight &amp; logistics services<br /><span className="hlTxt" data-id="src-due">Due 28 Oct 2026</span> · Net 30</p>
+            <small className="totalLabel">TOTAL DUE</small><strong><span className="hlTxt" data-id="src-total">$48,250.00</span></strong>
             <span className="pdfTag">Invoice · PDF</span>
           </article>
           <div className="queued"><i>3</i> documents queued for extraction</div>
         </div>
         <div className="extractVisual">
-          <div className="extractHalo"><div className="extractCore"><strong>10</strong><span>fields · 2 to review</span></div></div>
+          <div className="extractHalo" data-id="orb" title="Click to replay"><div className="extractCore"><strong data-id="count">0</strong><span className="flowSub" data-id="sub">fields · 2 to review</span></div></div>
         </div>
         <div className="resultColumn">
           <article className="resultCard structured">
             <header><b>▦ &nbsp;Structured table</b><small>4 fields</small></header>
             <div className="resultHead"><span>FIELD</span><span>VALUE</span></div>
-            {[['Vendor', 'Meridian Logistics'], ['Invoice number', 'INV-8842'], ['Total due', '$48,250.00'], ['Due date', '2026-10-28']].map(([k, val]) => <div className="resultRow" key={k}><span>{k}</span><b>{val}</b></div>)}
+            {[['Vendor', 'Meridian Logistics', 'row-vendor'], ['Invoice number', 'INV-8842', 'row-invno'], ['Total due', '$48,250.00', 'row-total'], ['Due date', '2026-10-28', 'row-due']].map(([k, val, id]) => <div className="resultRow" key={k} data-id={id}><span>{k}</span><b className="flowVal">{val}</b></div>)}
           </article>
-          <article className="resultCard jsonCard"><header><b><code>{'{ }'}</code> &nbsp;JSON</b><small>Ready to use</small></header><pre>{`{\n  "vendor": "Meridian Logistics",\n  "invoice_number": "INV-8842",\n  "total_due": 48250.00,\n  "due_date": "2026-10-28"\n}`}</pre></article>
+          <article className="resultCard jsonCard"><header><b><code>{'{ }'}</code> &nbsp;JSON</b><small>Ready to use</small></header>
+            <pre>
+              <span className="jb">{'{'}</span>
+              {['  "vendor": "Meridian Logistics",', '  "invoice_number": "INV-8842",', '  "total_due": 48250.00,', '  "due_date": "2026-10-28"'].map((text, i) => (
+                <span className="jl" key={i} data-id={'json-' + i} data-text={text}><span className="g">{text}</span><span className="t" /></span>
+              ))}
+              <span className="jb">{'}'}</span>
+            </pre></article>
         </div>
       </section>
+      <div className="flowTokens" aria-hidden="true" />
       <button className="btn welcomeCta" onClick={() => go('batch')}>Try for free <span>→</span></button>
       <div className="welcomeWave" />
     </div>
