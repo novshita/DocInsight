@@ -3,6 +3,29 @@ import { Login, Home, Workspace, Library } from './Screens.jsx';
 import BatchResults from './BatchResults.jsx';
 import Recents from './Recents.jsx';
 
+// Soft abstract waves behind every screen. Each wave repeats every 1440 units so the drift loops seamlessly.
+const wave = (base, a1, a2, ph) => {
+  const pts = [];
+  for (let x = 0; x <= 2880; x += 24) pts.push(`${x} ${(base + a1 * Math.sin(((x / 1440) * 2 * Math.PI) + ph) + a2 * Math.sin(((x / 1440) * 4 * Math.PI) + ph * 2)).toFixed(1)}`);
+  return `M${pts.join(' L')} L2880 400 L0 400 Z`;
+};
+const WAVES = [
+  { d: wave(120, 38, 14, 0), cls: 'w1' },
+  { d: wave(170, 30, 12, 2), cls: 'w2' },
+  { d: wave(215, 24, 10, 4), cls: 'w3' },
+];
+function Backdrop() {
+  return (
+    <div className="bgWaves" aria-hidden="true">
+      <div className="bgBlob" />
+      {WAVES.map(({ d, cls }) => (
+        <svg key={cls} className={`bgWave ${cls}`} viewBox="0 0 2880 400" preserveAspectRatio="none"><path d={d} /></svg>
+      ))}
+      <svg className="bgWave top" viewBox="0 0 2880 400" preserveAspectRatio="none"><path d={wave(150, 34, 12, 1)} /></svg>
+    </div>
+  );
+}
+
 const SCREENS = { login: Login, home: Home, workspace: Workspace, batch: BatchResults, recents: Recents, library: Library };
 
 // Fixed-position 1440x1024 canvases: scaled to fit the window (content column <= 1290px, ~12% side gaps on wide windows), so they never scroll
@@ -41,6 +64,8 @@ export default function App() {
   const fit = Math.min(1, winH / FLUID_H);
   if (FIT.includes(s)) {
     return (
+      <>
+      <Backdrop />
       <main className={`prototype${s === 'login' ? ' v' + v : ''} homePrototype fit-${s}`}>
         <div className="getStartedViewport" style={{ height: CANVAS_H * homeScale }}>
           <div className="getStartedStage" style={{ transform: `scale(${homeScale})` }}>
@@ -48,13 +73,17 @@ export default function App() {
           </div>
         </div>
       </main>
+      </>
     );
   }
   return (
+    <>
+    <Backdrop />
     <main className={'prototype v' + v}>
       <div className="fitScale" style={{ width: `${100 / fit}%`, height: winH / fit, transform: `scale(${fit})` }}>
         <Screen v={v} go={go} back={back} canGoBack={history.length > 0} />
       </div>
     </main>
+    </>
   );
 }

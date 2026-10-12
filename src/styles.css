@@ -5859,3 +5859,21 @@ select {
 .fixedCanvas .sampleInvoice { z-index: 1 }
 @media (prefers-reduced-motion: reduce) { .docFan *, .docFan { animation: none !important } }
 .docFan { top: 28px } .fanSheet { transform-origin: 50% 88% }
+
+/* Moving abstract waves behind every screen (transform-only animation) */
+.bgWaves { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; background: #fff }
+.bgBlob { position: absolute; right: -120px; top: -140px; width: 520px; height: 520px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #e9effb, #cddcf3 70%); opacity: .7; animation: bgFloat 18s ease-in-out infinite }
+.bgWave { position: absolute; left: 0; width: 200%; height: 34vh; min-height: 220px; will-change: transform }
+.bgWave path { stroke: none }
+.bgWave.w1 { bottom: -6vh; opacity: .55; animation: bgDrift 60s linear infinite } .bgWave.w1 path { fill: #e6ecf8 }
+.bgWave.w2 { bottom: -12vh; opacity: .7; animation: bgDrift 80s linear infinite reverse } .bgWave.w2 path { fill: #d9e3f5 }
+.bgWave.w3 { bottom: -18vh; opacity: .8; animation: bgDrift 100s linear infinite } .bgWave.w3 path { fill: #cdd9ef }
+.bgWave.top { top: -24vh; height: 30vh; transform: scaleY(-1); opacity: .45; animation: bgDriftTop 90s linear infinite } .bgWave.top path { fill: #e4eaf8 }
+@keyframes bgDrift { to { transform: translateX(-50%) } }
+@keyframes bgDriftTop { from { transform: scaleY(-1) translateX(-50%) } to { transform: scaleY(-1) translateX(0) } }
+@keyframes bgFloat { 0%, 100% { transform: translate(0, 0) } 50% { transform: translate(-30px, 24px) } }
+.prototype, .homePrototype, .getStartedViewport, .getStartedStage, .fitScale, .login, .vb .loginR, .vb .getStartedStage .loginR,
+.libraryPage, .lbPage, .recentPage, .batchPage, .chatPage, .homeB, .fit-workspace, .prototype:has(.chatPage) { background: transparent !important }
+.prototype { position: relative; z-index: 1 }
+@media (prefers-reduced-motion: reduce) { .bgWave, .bgBlob { animation: none !important } }
+.bgBlob { width: 420px; height: 420px; right: -150px; top: -170px; opacity: .5 }
