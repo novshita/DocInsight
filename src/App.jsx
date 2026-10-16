@@ -1,7 +1,11 @@
-import { useEffect, useState } from 'react';
-import { Login, Home, Workspace, Library } from './Screens.jsx';
-import BatchResults from './BatchResults.jsx';
-import Recents from './Recents.jsx';
+import { lazy, Suspense, useEffect, useState } from 'react';
+import { Login } from './Login.jsx';
+
+// Login is the first screen so it loads with the app; every other screen is split out and fetched on first visit.
+const BatchResults = lazy(() => import('./BatchResults.jsx'));
+const Recents = lazy(() => import('./Recents.jsx'));
+const Library = lazy(() => import('./Library.jsx'));
+const Workspace = lazy(() => import('./Workspace.jsx'));
 
 // Soft abstract waves behind every screen. Each wave repeats every 1440 units so the drift loops seamlessly.
 const wave = (base, a1, a2, ph) => {
@@ -26,15 +30,13 @@ function Backdrop() {
   );
 }
 
-const SCREENS = { login: Login, home: Home, workspace: Workspace, batch: BatchResults, recents: Recents, library: Library };
+const SCREENS = { login: Login, workspace: Workspace, batch: BatchResults, recents: Recents, library: Library };
 
 // Fixed-position 1440x1024 canvases: scaled to fit the window (content column <= 1290px, ~12% side gaps on wide windows), so they never scroll
-const FIT = ['login', 'home'];
+const FIT = ['login'];
 const CANVAS_W = 1440, CANVAS_H = 1024, MAX_SCALE = 0.977;
 const FLUID_H = 1000; // shortest window height (px) at which the fluid screens show at 100%; shorter windows shrink them
-// Home's content ends ~940px down its 1440x1024 canvas, so it can be scaled up a little more than login
-const CANVAS_USED_H = { home: 940 };
-const canvasScale = (screen, w, h) => Math.min(w / CANVAS_W, h / (CANVAS_USED_H[screen] || CANVAS_H), MAX_SCALE);
+const canvasScale = (w, h) => Math.min(w / CANVAS_W, h / CANVAS_H, MAX_SCALE);
 
 export default function App() {
   const v = 'b'; // Option A is parked until the Option B prototype is finished
@@ -60,7 +62,7 @@ export default function App() {
   };
 
   const Screen = SCREENS[s];
-  const homeScale = canvasScale(s, win.w, win.h);
+  const homeScale = canvasScale(win.w, win.h);
   const fit = Math.min(1, winH / FLUID_H);
   if (FIT.includes(s)) {
     return (
@@ -81,7 +83,9 @@ export default function App() {
     <Backdrop />
     <main className={'prototype v' + v}>
       <div className="fitScale" style={{ width: `${100 / fit}%`, height: winH / fit, transform: `scale(${fit})` }}>
-        <Screen v={v} go={go} back={back} canGoBack={history.length > 0} />
+        <Suspense fallback={<div className="screenLoading" role="status" aria-label="Loading"><i /></div>}>
+          <Screen v={v} go={go} back={back} canGoBack={history.length > 0} />
+        </Suspense>
       </div>
     </main>
     </>

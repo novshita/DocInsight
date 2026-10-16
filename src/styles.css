@@ -5895,3 +5895,7 @@ select {
 .revealCanvas { position: absolute; inset: 0; transform-origin: 50% 50% }
 .recentMainCard:fullscreen .revealStage { display: grid; place-items: center }
 .recentMainCard:fullscreen .revealCanvas { position: relative; inset: auto; width: 892px; height: 560px; flex: none }
+
+/* Shown briefly while a screen's code loads */
+.screenLoading { display: grid; place-items: center; width: 100%; height: 100% }
+.screenLoading i { width: 34px; height: 34px; border: 3px solid #cfdcf3; border-top-color: #4a76b8; border-radius: 50%; animation: stSpin .8s linear infinite }

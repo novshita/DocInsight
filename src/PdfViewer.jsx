@@ -23,7 +23,7 @@ function PdfColumn({ doc, onHide, onPop }) {
   return (
     <section className="pdfCol" aria-label={doc.name}>
       <header onDoubleClick={onPop} title="Double-click to pop out"><strong title={doc.name}>{doc.name}</strong><span>{doc.type}</span><button aria-label={`Pop out ${doc.name}`} title="Pop out to a bigger window" onClick={onPop}>⤢</button><button aria-label={`Hide ${doc.name}`} onClick={onHide}>×</button></header>
-      <div className="pdfBody">{url ? <iframe title={doc.name} src={`${url}#navpanes=0&view=FitH`} /> : <Missing doc={doc} />}</div>
+      <div className="pdfBody">{url ? <iframe loading="lazy" title={doc.name} src={`${url}#navpanes=0&view=FitH`} /> : <Missing doc={doc} />}</div>
     </section>
   );
 }
@@ -67,7 +67,7 @@ export function FloatPdf({ doc, slot, onDock, onClose }) {
         <button aria-label={big ? 'Restore size' : 'Enlarge'} title={big ? 'Restore size' : 'Enlarge'} onClick={() => setBig(!big)}>{big ? '❐' : '□'}</button>
         <button aria-label={`Close ${doc.name}`} onClick={onClose}>×</button>
       </header>
-      <div className="pdfBody">{url ? <iframe title={doc.name} src={`${url}#navpanes=0&view=FitH`} /> : <Missing doc={doc} />}</div>
+      <div className="pdfBody">{url ? <iframe loading="lazy" title={doc.name} src={`${url}#navpanes=0&view=FitH`} /> : <Missing doc={doc} />}</div>
     </div>
   );
 }
