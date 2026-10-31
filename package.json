@@ -1,9 +1,9 @@
 {
-  "name": "stg-prototype",
+  "name": "folio-prototype",
   "private": true,
-  "version": "1.0.0",
+  "version": "2.0.0",
   "type": "module",
-  "scripts": { "dev": "vite --open", "build": "vite build" },
+  "scripts": { "dev": "vite --open", "build": "vite build", "pdfs": "node scripts/make-pdfs.mjs" },
   "dependencies": { "react": "^18.3.1", "react-dom": "^18.3.1" },
   "devDependencies": { "@vitejs/plugin-react": "^4.3.1", "vite": "^5.4.0" }
 }

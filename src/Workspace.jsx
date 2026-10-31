@@ -1,107 +1,113 @@
-import { useState, useEffect, useRef, lazy, Suspense } from 'react';
-import ProfileMenu, { BrandLink, MainTabs } from './ProfileMenu.jsx';
-const PdfViewer = lazy(() => import('./PdfViewer.jsx'));
-const FloatPdf = lazy(() => import('./PdfViewer.jsx').then((m) => ({ default: m.FloatPdf })));
-import { Logo, FileIcon } from './Logo.jsx';
-import { answer } from './data.js';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { DOCS, SEED_CHAT, answer } from './data.js';
+import { confOf, effFields, exportDocs, statusOf, viewFilter } from './lib.js';
+import { Sidebar, Topbar } from './Shell.jsx';
+import DocList from './DocList.jsx';
+import Detail from './Detail.jsx';
+import Chat from './Chat.jsx';
+import UploadSheet from './UploadSheet.jsx';
+import { FloatDoc } from './Paper.jsx';
+import { Icon, plural } from './ui.jsx';
 
-/* ---------------- Workspace (Chat) ---------------- */
-const CHAT_DOCS = [
-  ['Meridian-Logistics-Invoice-8842.pdf', 'Invoice'], ['Harbor-Freight-Invoice-7710.pdf', 'Invoice'], ['HDFC-Statement-Sep-2026.pdf', 'Bank statement'],
-  ['Q3-Financial-Report.pdf', 'Report'], ['Atlas-Mutual-NDA.pdf', 'NDA'], ['Cobalt-Invoice-3391.pdf', 'Invoice'], ['Northwind-MSA-2026.pdf', 'Contract'],
-];
-const CHAT_SEED = [
-  { r: 'me', t: 'Which invoice is due first, and did I pay either in September?' },
-  { r: 'ai', t: 'Harbor Freight INV-7710 is due first, on 2026-10-14. Meridian INV-8842 ($48,250.00) follows on 2026-10-28.\nYour HDFC statement shows no payment to either vendor in September.', src: ['Harbor-Freight-Invoice-7710.pdf', 'HDFC-Statement-Sep-2026.pdf'] },
-];
-const Check = () => <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m5 10.5 3.2 3.2L15 6.8" /></svg>;
+const MAX_PICKS = 5;
+const COUNT_VIEWS = ['recents', 'all', 'review', 'favorites', 'processing', 'Invoice', 'Bank statement', 'Report', 'Contract', 'NDA'];
 
-function Workspace({ go }) {
-  const [sel, setSel] = useState([0, 1, 2]);
-  const [input, setInput] = useState('');
+export default function Workspace({ onSignOut }) {
+  const [base, setBase] = useState(DOCS);
+  const [edits, setEdits] = useState({});
+  const [view, setView] = useState('recents');
+  const [query, setQuery] = useState('');
+  const [picks, setPicks] = useState([1, 7, 6]);
+  const [focusId, setFocusId] = useState(1);
+  const [panel, setPanel] = useState('doc');
+  const [drawer, setDrawer] = useState(false); // right panel as a drawer on narrow screens
+  const [nav, setNav] = useState(false);
+  const [floats, setFloats] = useState([]);
+  const [upload, setUpload] = useState(null); // null, or { files }
+  const [msgs, setMsgs] = useState(SEED_CHAT);
   const [busy, setBusy] = useState(false);
-  const [msgs, setMsgs] = useState(CHAT_SEED);
-  const end = useRef();
-  useEffect(() => { end.current?.scrollIntoView({ behavior: 'smooth', block: 'nearest' }); }, [msgs, busy]);
-  const [open, setOpen] = useState([]);
-  const [viewer, setViewer] = useState(false);
-  const [popped, setPopped] = useState([]);
-  // Selecting a document adds it to the chat and opens it in the viewer; deselecting removes it from both.
-  const toggle = (i) => {
-    if (sel.includes(i)) { setSel((x) => x.filter((n) => n !== i)); setOpen((o) => o.filter((n) => n !== i)); setPopped((p) => p.filter((n) => n !== i)); return; }
-    if (sel.length >= 5) return;
-    setSel((x) => [...x, i]); setOpen((o) => [...o, i]); setViewer(true);
-  };
-  const toggleOpen = (i) => {
-    if (open.includes(i)) { setOpen((o) => o.filter((n) => n !== i)); setPopped((p) => p.filter((n) => n !== i)); } else setOpen((o) => [...o, i]);
-  };
-  const popOut = (i) => { setOpen((o) => (o.includes(i) ? o : [...o, i])); setPopped((p) => (p.includes(i) ? p : [...p, i])); };
-  const dock = (i) => setPopped((p) => p.filter((n) => n !== i));
-  const showSource = (name) => {
-    const i = CHAT_DOCS.findIndex(([n]) => n === name);
-    if (i < 0 || (!sel.includes(i) && sel.length >= 5)) return;
-    if (!sel.includes(i)) setSel((x) => [...x, i]);
-    setOpen((o) => (o.includes(i) ? o : [...o, i])); setViewer(true);
-  };
-  const viewDocs = sel.map((i) => ({ i, name: CHAT_DOCS[i][0], type: CHAT_DOCS[i][1] }));
+  const [toast, setToast] = useState('');
+  const searchRef = useRef(null);
+  const timers = useRef([]);
+  useEffect(() => () => timers.current.forEach(clearTimeout), []);
+
+  const docs = useMemo(() => base.map((d) => ({ ...d, status: statusOf(d, edits), conf: confOf(d, edits) })), [base, edits]);
+  const byId = useMemo(() => new Map(docs.map((d) => [d.id, d])), [docs]);
+  const counts = useMemo(() => Object.fromEntries(COUNT_VIEWS.map((v) => [v, docs.filter(viewFilter(v)).length])), [docs]);
+  const focus = byId.get(focusId) || docs[0];
+  const chatDocs = (picks.length ? picks : [focus.id]).map((id) => byId.get(id)).filter(Boolean);
+  const say = useCallback((t) => { setToast(t); timers.current.push(setTimeout(() => setToast(''), 2800)); }, []);
+
+  const openDoc = (id) => { setFocusId(id); setPanel('doc'); setDrawer(true); };
+  const togglePick = (id) => setPicks((p) => {
+    if (p.includes(id)) return p.filter((x) => x !== id);
+    if (p.length >= MAX_PICKS) { say(`You can chat with up to ${MAX_PICKS} documents at a time`); return p; }
+    return [...p, id];
+  });
+  const toggleStar = (id) => setBase((b) => b.map((d) => (d.id === id ? { ...d, star: !d.star } : d)));
+  const confirm = (id, k, v) => setEdits((e) => ({ ...e, [id + ':' + k]: { v } }));
+  const confirmAll = (id) => setEdits((e) => ({ ...e, ...Object.fromEntries(effFields(byId.get(id), e).filter((f) => f.flag).map((f) => [id + ':' + f.k, { v: f.v }])) }));
+  const popOut = (id) => setFloats((f) => (f.includes(id) ? f : [...f, id]));
+  const askAbout = (ids) => { if (ids) setPicks(ids); setPanel('chat'); setDrawer(true); };
+  const exportIds = (ids, fmt) => exportDocs(ids.map((id) => byId.get(id)).filter(Boolean), edits, fmt);
+
   const send = (text) => {
-    if (!text.trim() || busy || !sel.length) return;
-    setMsgs((m) => [...m, { r: 'me', t: text }]); setInput(''); setBusy(true);
-    setTimeout(() => {
-      const a = answer(text);
-      setMsgs((m) => [...m, { r: 'ai', t: a.t, src: a.src && [a.src.replace(/^Source: /, '').replace(/, page \d+$/, '')] }]);
+    setMsgs((m) => [...m, { r: 'me', t: text }]);
+    setBusy(true);
+    const ds = chatDocs;
+    timers.current.push(setTimeout(() => {
+      const a = answer(text, ds, (d) => effFields(d, edits));
+      setMsgs((m) => [...m, { r: 'ai', t: a.t, src: a.src }]);
       setBusy(false);
-    }, 900);
+    }, 850));
   };
-  const short = (n) => (n.length > 28 ? n.slice(0, 26) + '…' : n);
+
+  const saveUploads = {
+    save: (list) => {
+      const fresh = list.map((d, i) => ({ ...d, group: 'Today', ts: -(list.length - i) }));
+      setBase((b) => [...fresh, ...b]);
+      setView('recents'); setQuery(''); setFocusId(fresh[0].id); setPanel('doc'); setUpload(null);
+      say(`${plural(fresh.length, 'document')} saved to Recents`);
+    },
+    export: (list, fmt) => exportDocs(list, {}, fmt),
+  };
+
+  // Dropping files anywhere opens the upload sheet.
+  useEffect(() => {
+    const over = (e) => { if (e.dataTransfer?.types?.includes('Files')) e.preventDefault(); };
+    const drop = (e) => { if (e.dataTransfer?.files?.length && !upload) { e.preventDefault(); setUpload({ files: [...e.dataTransfer.files] }); } };
+    window.addEventListener('dragover', over); window.addEventListener('drop', drop);
+    return () => { window.removeEventListener('dragover', over); window.removeEventListener('drop', drop); };
+  }, [upload]);
+  useEffect(() => {
+    const k = (e) => { if (e.key === '/' && !/INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)) { e.preventDefault(); searchRef.current?.focus(); } };
+    document.addEventListener('keydown', k);
+    return () => document.removeEventListener('keydown', k);
+  }, []);
+
   return (
-    <main className="chatPage">
-      <header className="libraryHeader">
-        <BrandLink go={go}><Logo sub /></BrandLink>
-        <MainTabs active="workspace" go={go} className="libraryNav" />
-        <ProfileMenu go={go} className="av" />
-      </header>
-      <p className="chatTagline">Invoices, bank statements and reports, answered in seconds.</p>
-      <div className="chatBody">
-        <aside className="chatLib" aria-label="Documents to chat with">
-          <div className="chatLibHead"><h2>Library</h2><b>{sel.length} / 5</b>{sel.length > 0 && <button className="chatViewBtn" onClick={() => { setOpen(sel); setViewer(true); }}>View PDFs</button>}</div>
-          <div className="chatLibList">
-            {CHAT_DOCS.map(([name, type], i) => (
-              <button key={name} className={sel.includes(i) ? 'on' : ''} aria-pressed={sel.includes(i)} disabled={!sel.includes(i) && sel.length >= 5} onClick={() => toggle(i)}>
-                <i><FileIcon /></i><span><strong>{name}</strong><small>{type}</small></span>{sel.includes(i) && <Check />}
-              </button>
-            ))}
+    <div className="app">
+      <Topbar query={query} setQuery={setQuery} searchRef={searchRef} onUpload={() => setUpload({ files: null })} onSignOut={onSignOut} onMenu={() => setNav(true)} />
+      <div className="body">
+        <Sidebar view={view} setView={(v) => { setView(v); setQuery(''); }} counts={counts} open={nav} onClose={() => setNav(false)} />
+        <DocList docs={docs} view={view} query={query} picks={picks} focusId={focus.id}
+          onFocus={openDoc} onPick={togglePick} onStar={toggleStar} onUpload={() => setUpload({ files: null })}
+          onAsk={() => askAbout()} onExport={(fmt) => exportIds(picks, fmt)} onClear={() => setPicks([])} />
+        <aside className={'panel' + (drawer ? ' open' : '')} aria-label="Document and chat">
+          <div className="panelTabs" role="tablist">
+            <button role="tab" aria-selected={panel === 'doc'} className={panel === 'doc' ? 'on' : ''} onClick={() => setPanel('doc')}><Icon n="file" size={16} />Document</button>
+            <button role="tab" aria-selected={panel === 'chat'} className={panel === 'chat' ? 'on' : ''} onClick={() => setPanel('chat')}><Icon n="spark" size={16} />Ask AI<b>{chatDocs.length}</b></button>
           </div>
-          <small className="chatHint">Select up to 5 documents to chat with.</small>
+          {panel === 'doc'
+            ? <Detail doc={focus} edits={edits} onConfirm={(k, v) => confirm(focus.id, k, v)} onConfirmAll={() => confirmAll(focus.id)} onStar={() => toggleStar(focus.id)}
+                onAsk={() => askAbout([focus.id])} onExport={(fmt) => exportIds([focus.id], fmt)} onPop={() => popOut(focus.id)} onClose={() => setDrawer(false)} />
+            : <Chat docs={chatDocs} fromList={picks.length > 0} msgs={msgs} busy={busy} onSend={send} onRemove={(id) => setPicks((p) => p.filter((x) => x !== id))}
+                onSource={popOut} onClose={() => setDrawer(false)} />}
         </aside>
-        <section className="chatMain">
-          <Suspense fallback={null}>{viewer && open.some((i) => !popped.includes(i)) && <PdfViewer docs={viewDocs} open={open} popped={popped} onToggle={toggleOpen} onPop={popOut} />}</Suspense>
-          <h1>Chat with your <em>documents</em></h1>
-          <div className="chatMsgs" aria-live="polite">
-            {msgs.map((m, i) => m.r === 'me'
-              ? <div key={i} className="chatUser">{m.t}</div>
-              : (
-                <div key={i} className="chatAnswer">
-                  <small>✦ STG answer</small>
-                  <p>{m.t}</p>
-                  {m.src && <div className="chatSources"><span>Sources</span>{m.src.map((n) => <button key={n} onClick={() => showSource(n)}>{short(n)}</button>)}</div>}
-                </div>
-              ))}
-            {busy && <div className="chatAnswer chatTyping">● ● ●</div>}
-            <div ref={end} />
-          </div>
-          <div className="chatSugg">{['What is the total due?', 'Summarize September spending'].map((q) => <button key={q} onClick={() => send(q)}>✦ {q}</button>)}</div>
-          <div className="chatComposer">
-            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m16 9-6.3 6.3a3.2 3.2 0 0 1-4.5-4.5l6.6-6.6a2.1 2.1 0 0 1 3 3L8.2 13.8a1.1 1.1 0 0 1-1.5-1.5L12.5 6.5" /></svg>
-            <input value={input} placeholder={`Ask anything across your ${sel.length} selected documents`} onChange={(e) => setInput(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && send(input)} />
-            <button aria-label="Send" onClick={() => send(input)}>→</button>
-          </div>
-        </section>
       </div>
-      <Suspense fallback={null}>{viewDocs.filter((d) => popped.includes(d.i) && open.includes(d.i)).map((d, slot) => <FloatPdf key={d.i} doc={d} slot={slot} onDock={() => dock(d.i)} onClose={() => toggleOpen(d.i)} />)}</Suspense>
-    </main>
+      {floats.map((id, i) => byId.get(id) && <FloatDoc key={id} doc={byId.get(id)} index={i} onClose={() => setFloats((f) => f.filter((x) => x !== id))} />)}
+      {upload && <UploadSheet initialFiles={upload.files} nextId={Math.max(...base.map((d) => d.id)) + 1} onClose={() => setUpload(null)} onSave={saveUploads} />}
+      {toast && <div className="toast" role="status"><Icon n="check" size={16} />{toast}</div>}
+    </div>
   );
 }
-
-
-export default Workspace;
