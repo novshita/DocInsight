@@ -5,13 +5,13 @@ import { Icon, Logo, useDismiss } from './ui.jsx';
 export const VIEW_TITLE = { recents: 'Recents', all: 'All documents', review: 'Needs review', favorites: 'Favorites', processing: 'Processing',
   Invoice: 'Invoices', 'Bank statement': 'Bank statements', Report: 'Reports', Contract: 'Contracts', NDA: 'NDAs' };
 
-export function Topbar({ query, setQuery, searchRef, onUpload, onSignOut, onMenu }) {
+export function Topbar({ query, setQuery, searchRef, onUpload, onSignOut, onHome, onMenu }) {
   const [open, setOpen] = useState(false);
   const ref = useDismiss(open, () => setOpen(false));
   return (
     <header className="topbar">
       <button className="iconBtn menuBtn" aria-label="Open navigation" onClick={onMenu}><Icon n="menu" /></button>
-      <Logo />
+      <button className="brandBtn" onClick={onHome} aria-label="DocIQ, back to the landing page" title="Back to the landing page"><Logo /></button>
       <label className="search">
         <Icon n="search" size={17} />
         <input ref={searchRef} value={query} onChange={(e) => setQuery(e.target.value)} placeholder="Search all documents" aria-label="Search all documents" />

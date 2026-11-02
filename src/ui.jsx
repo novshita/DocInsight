@@ -36,7 +36,7 @@ export function Logo({ size = 30, text = true }) {
         <path d="M10 8h8.5l4.5 4.5V24H10z" fill="none" stroke="#fff" strokeWidth="1.8" strokeLinejoin="round" />
         <path d="M12.6 18.2c1.2-1.7 2.3-1.7 3.4 0s2.3 1.7 3.4 0" fill="none" stroke="#5fe0d6" strokeWidth="1.8" strokeLinecap="round" />
       </svg>
-      {text && <b>Folio</b>}
+      {text && <b>Doc<span>IQ</span></b>}
     </span>
   );
 }

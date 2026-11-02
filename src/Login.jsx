@@ -16,7 +16,7 @@ function Demo() {
   }, [hold]);
   return (
     <div className="demo" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-      <div className="demoTabs" role="tablist" aria-label="How Folio works">
+      <div className="demoTabs" role="tablist" aria-label="How DocIQ works">
         {STEPS.map(([t], n) => <button key={t} role="tab" aria-selected={i === n} className={i === n ? 'on' : n < i ? 'done' : ''} onClick={() => setI(n)}><i>{n < i ? <Icon n="check" size={12} strokeWidth="2.6" /> : n + 1}</i>{t}</button>)}
       </div>
       <div className="demoStage" key={i}>
@@ -30,7 +30,7 @@ function Demo() {
         {i === 2 && (
           <div className="dChat">
             <div className="me" style={{ '--k': 0 }}>When is the Meridian invoice due?</div>
-            <div className="ai" style={{ '--k': 2 }}><small><Icon n="spark" size={13} />Folio</small><p>Invoice INV-8842 is due on <mark>2026-10-28</mark> (Net 30). The total due is $48,250.00.</p><div className="sources"><span>Sources</span><button tabIndex={-1}><Icon n="file" size={12} />Meridian-Logistics-Invoice-8842</button></div></div>
+            <div className="ai" style={{ '--k': 2 }}><small><Icon n="spark" size={13} />DocIQ</small><p>Invoice INV-8842 is due on <mark>2026-10-28</mark> (Net 30). The total due is $48,250.00.</p><div className="sources"><span>Sources</span><button tabIndex={-1}><Icon n="file" size={12} />Meridian-Logistics-Invoice-8842</button></div></div>
           </div>
         )}
       </div>

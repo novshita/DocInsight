@@ -8,7 +8,7 @@ import { pathToFileURL } from 'node:url';
 import { DOCS, paperFor } from '../src/data.js';
 
 const CHROME = process.env.CHROME || '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome';
-const work = resolve(process.argv[2] || tmpdir(), 'folio-pdf');
+const work = resolve(process.argv[2] || tmpdir(), 'dociq-pdf');
 const out = resolve(import.meta.dirname, '../public/pdfs');
 mkdirSync(work, { recursive: true });
 mkdirSync(out, { recursive: true });
@@ -30,7 +30,7 @@ footer{position:fixed;bottom:36px;left:60px;right:60px;display:flex;justify-cont
 
 for (const doc of DOCS.filter((d) => d.pdf)) {
   const p = paperFor(doc);
-  const body = `<header><div><div class="issuer">${esc(p.issuer)}</div><div class="sub">Fictional document for the Folio prototype</div></div>
+  const body = `<header><div><div class="issuer">${esc(p.issuer)}</div><div class="sub">Fictional document for the DocIQ prototype</div></div>
 <div class="kind">${esc(p.kind)}<div class="num">${esc(p.number)}</div></div></header>
 <div class="meta">${p.meta.map(([l, v]) => `<div><span>${esc(l)}</span><b>${esc(v)}</b></div>`).join('')}</div>
 ${p.lines ? `<table><tr><th>DESCRIPTION</th><th>AMOUNT (USD)</th></tr>${p.lines.map(([l, v]) => `<tr><td>${esc(l)}</td><td>${esc(v)}</td></tr>`).join('')}</table>` : ''}

@@ -1,4 +1,4 @@
-/* Folio. One design system: calm paper-white surfaces, ink text, a single teal accent. */
+/* DocIQ. One design system: calm paper-white surfaces, ink text, a single teal accent. */
 :root {
   --ink: #0f1c36; --ink2: #38465f; --muted: #66728b; --faint: #98a2b8;
   --line: #e3e8f0; --line2: #eef1f6; --bg: #f4f6fa; --card: #fff;
@@ -51,7 +51,8 @@ em { font-style: normal; }
 .seg button.on { background: #fff; color: var(--ink); box-shadow: 0 1px 3px rgba(16, 36, 74, .12); }
 select { height: 34px; border: 1px solid var(--line); background: #fff; border-radius: 9px; padding: 0 10px; font-size: 13px; font-weight: 500; cursor: pointer; }
 select.on { border-color: var(--brand); background: var(--brand-soft); color: var(--brand-d); }
-.logo { display: inline-flex; align-items: center; gap: 9px; } .logo b { font-size: 19px; letter-spacing: -.02em; color: var(--navy); }
+.brandBtn { border-radius: 10px; padding: 4px 8px 4px 4px; margin-left: -4px; } .brandBtn:hover { background: var(--line2); }
+.logo { display: inline-flex; align-items: center; gap: 9px; } .logo b span { color: var(--brand); } .logo b { font-size: 19px; letter-spacing: -.02em; color: var(--navy); }
 .menuWrap { position: relative; }
 .menu { position: absolute; top: calc(100% + 6px); left: 0; min-width: 150px; background: #fff; border: 1px solid var(--line); border-radius: 12px; box-shadow: var(--shadow); padding: 6px; z-index: 30; animation: rise .14s ease; }
 .menu.up { top: auto; bottom: calc(100% + 6px); } .menu.right { left: auto; right: 0; min-width: 220px; }
@@ -60,8 +61,9 @@ select.on { border-color: var(--brand); background: var(--brand-soft); color: va
 .toast { position: fixed; left: 50%; bottom: 28px; transform: translateX(-50%); background: var(--navy); color: #fff; padding: 11px 18px; border-radius: 12px; display: flex; gap: 8px; align-items: center; font-weight: 500; box-shadow: 0 12px 32px rgba(16, 36, 74, .3); z-index: 90; animation: rise .2s ease; }
 
 /* ---------- Login ---------- */
-.login { min-height: 100%; display: grid; grid-template-columns: minmax(420px, 520px) 1fr; background: #fff; }
-.loginForm { padding: clamp(32px, 6vh, 64px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 14px; }
+.login { min-height: 100%; display: grid; grid-template-columns: 1fr 1fr; background: #fff; }
+.loginForm { padding: clamp(32px, 6vh, 64px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.loginForm > * { width: 100%; max-width: 440px; } .loginForm { gap: 14px; }
 .loginForm h1 { font-size: 34px; letter-spacing: -.03em; margin-top: 18px; } .loginForm h1 em, .loginHero h2 em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--brand-d); }
 .lead { color: var(--muted); margin-bottom: 8px; }
 .fld { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
@@ -72,7 +74,7 @@ select.on { border-color: var(--brand); background: var(--brand-soft); color: va
 .between { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
 .remember { display: flex; gap: 8px; align-items: center; color: var(--ink2); } .between a { color: var(--brand-d); font-weight: 600; text-decoration: none; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12.5px; } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.guest { align-self: center; display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; color: var(--muted); font-weight: 600; font-size: 13px; } .guest:hover { color: var(--brand-d); }
+.loginForm > .guest { width: auto; } .guest { align-self: center; display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; color: var(--muted); font-weight: 600; font-size: 13px; } .guest:hover { color: var(--brand-d); }
 .loginHero { position: relative; overflow: hidden; padding: clamp(32px, 6vh, 64px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 12px; color: #fff;
   background: radial-gradient(900px 500px at 85% 0%, rgba(95, 224, 214, .28), transparent 60%), linear-gradient(160deg, #10244a 0%, #0b3a5a 100%); }
 .loginHero::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -60px; height: 220px; opacity: .22;

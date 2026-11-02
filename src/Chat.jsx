@@ -30,12 +30,12 @@ export default function Chat({ docs, fromList, msgs, busy, onSend, onRemove, onS
           ? <div key={i} className="me">{m.t}</div>
           : (
             <div key={i} className="ai">
-              <small><Icon n="spark" size={13} />Folio</small>
+              <small><Icon n="spark" size={13} />DocIQ</small>
               {m.t.split('\n').map((line, j) => <p key={j}>{line}</p>)}
               {m.src?.length > 0 && <div className="sources"><span>Sources</span>{m.src.map((id) => (byId[id] ? <button key={id} onClick={() => onSource(id)}><Icon n="file" size={12} />{short(byId[id].name.replace(/\.pdf$/, ''))}</button> : null))}</div>}
             </div>
           ))}
-        {busy && <div className="ai typing" aria-label="Folio is typing"><i /><i /><i /></div>}
+        {busy && <div className="ai typing" aria-label="DocIQ is typing"><i /><i /><i /></div>}
         <div ref={end} />
       </div>
 

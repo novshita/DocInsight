@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { Login } from './Login.jsx';
 import Workspace from './Workspace.jsx';
 
-const KEY = 'folio-signed-in';
+const KEY = 'dociq-signed-in';
 const read = () => { try { return sessionStorage.getItem(KEY) === '1' || location.hash === '#app'; } catch { return false; } };
 
 export default function App() {

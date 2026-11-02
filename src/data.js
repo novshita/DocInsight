@@ -1,4 +1,4 @@
-// All mock data for the Folio prototype. Every company, person and amount here is fictional.
+// All mock data for the DocIQ prototype. Every company, person and amount here is fictional.
 export const TYPES = ['Invoice', 'Bank statement', 'Report', 'Contract', 'NDA'];
 export const GROUPS = ['Document', 'Dates and terms', 'Amounts'];
 export const COMPANY = 'Brightwell Studio Inc.';

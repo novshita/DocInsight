@@ -87,7 +87,7 @@ export default function Workspace({ onSignOut }) {
 
   return (
     <div className="app">
-      <Topbar query={query} setQuery={setQuery} searchRef={searchRef} onUpload={() => setUpload({ files: null })} onSignOut={onSignOut} onMenu={() => setNav(true)} />
+      <Topbar query={query} setQuery={setQuery} searchRef={searchRef} onUpload={() => setUpload({ files: null })} onSignOut={onSignOut} onHome={onSignOut} onMenu={() => setNav(true)} />
       <div className="body">
         <Sidebar view={view} setView={(v) => { setView(v); setQuery(''); }} counts={counts} open={nav} onClose={() => setNav(false)} />
         <DocList docs={docs} view={view} query={query} picks={picks} focusId={focus.id}

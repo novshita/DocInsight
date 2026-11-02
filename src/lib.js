@@ -34,7 +34,7 @@ const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
 
 export function exportDocs(docs, edits, fmt) {
   if (!docs.length) return;
-  const base = docs.length === 1 ? docs[0].name.replace(/\.pdf$/i, '') : 'folio-export';
+  const base = docs.length === 1 ? docs[0].name.replace(/\.pdf$/i, '') : 'dociq-export';
   if (fmt === 'json') {
     const data = docs.length === 1 ? docObject(docs[0], edits) : Object.fromEntries(docs.map((d) => [d.name, docObject(d, edits)]));
     return save(JSON.stringify(data, null, 2), 'application/json', base + '.json');

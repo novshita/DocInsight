@@ -1,6 +1,6 @@
-# Folio: document intelligence prototype
+# DocIQ: document intelligence prototype
 
-A design case study. Folio is a workspace that classifies PDFs, extracts structured data, and answers
+A design case study. DocIQ is a workspace that classifies PDFs, extracts structured data, and answers
 questions with sources. **All companies, people, amounts and documents are fictional.**
 
 ## Run
@@ -12,7 +12,7 @@ Sign in with anything, or choose "Explore without signing in". There is no backe
 Add `#app` to the URL to skip the login screen while developing.
 
 ## Design decisions
-- **One workspace, no page hopping.** v1 spread the flow over five pages. Folio keeps one: views on the left,
+- **One workspace, no page hopping.** v1 spread the flow over five pages. DocIQ keeps one: views on the left,
   documents in the middle, and the open document or the AI chat on the right.
 - **Upload is a sheet, not a page.** Drop, progress and review happen in one overlay, then the documents land in Recents.
 - **Review in place.** Uncertain fields are flagged. Open one to see where it was found, correct it, or use *Confirm all*.
