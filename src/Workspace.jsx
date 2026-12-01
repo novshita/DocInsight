@@ -37,6 +37,7 @@ export default function Workspace({ onSignOut }) {
   const [chat, setChat] = useState(loadChats); // { list: [{ id, msgs }], active }
   const [busy, setBusy] = useState(false);
   const [toast, setToast] = useState('');
+  const [gone, setGone] = useState(null); // documents just deleted, kept for Undo
   const searchRef = useRef(null);
   const timers = useRef([]);
   useEffect(() => () => timers.current.forEach(clearTimeout), []);
@@ -67,6 +68,18 @@ export default function Workspace({ onSignOut }) {
   const toggleStar = (id) => setBase((b) => b.map((d) => (d.id === id ? { ...d, star: !d.star } : d)));
   const confirm = (id, k, v) => setEdits((e) => ({ ...e, [id + ':' + k]: { v } }));
   const confirmAll = (id) => setEdits((e) => ({ ...e, ...Object.fromEntries(effFields(byId.get(id), e).filter((f) => f.flag).map((f) => [id + ':' + f.k, { v: f.v }])) }));
+  const removeDocs = (ids) => {
+    const del = base.filter((d) => ids.includes(d.id));
+    if (!del.length || del.length >= base.length) return;
+    setBase((b) => b.filter((d) => !ids.includes(d.id)));
+    setPicks((p) => p.filter((x) => !ids.includes(x)));
+    setFloats((f) => f.filter((x) => !ids.includes(x)));
+    if (ids.includes(viewId)) setViewId(null);
+    setDrawer(false);
+    setGone(del);
+    timers.current.push(setTimeout(() => setGone(null), 7000));
+  };
+  const undoRemove = () => { setBase((b) => [...gone, ...b]); setGone(null); };
   const popOut = (id) => setFloats((f) => (f.includes(id) ? f : [...f, id]));
   const askAbout = (ids) => { if (ids) setPicks(ids); setPanel('chat'); setDrawer(true); };
   const exportIds = (ids, fmt) => exportDocs(ids.map((id) => byId.get(id)).filter(Boolean), edits, fmt);
@@ -131,14 +144,14 @@ export default function Workspace({ onSignOut }) {
           : <>
             <DocList dupes={dupes} docs={docs} view={view} query={query} picks={picks} focusId={focus.id}
               onFocus={openDoc} onView={setViewId} onPick={togglePick} onStar={toggleStar} onUpload={() => setUpload({ files: null })}
-              onAsk={() => askAbout()} onExport={(fmt) => exportIds(picks, fmt)} onClear={() => setPicks([])} />
+              onAsk={() => askAbout()} onExport={(fmt) => exportIds(picks, fmt)} onDelete={() => removeDocs(picks)} onClear={() => setPicks([])} />
             <aside className={'panel' + (drawer ? ' open' : '')} aria-label="Document and chat">
               <div className="panelTabs" role="tablist">
                 <button role="tab" aria-selected={panel === 'doc'} className={panel === 'doc' ? 'on' : ''} onClick={() => setPanel('doc')}><Icon n="file" size={16} />Document</button>
                 <button role="tab" aria-selected={panel === 'chat'} className={panel === 'chat' ? 'on' : ''} onClick={() => setPanel('chat')}><Icon n="spark" size={16} />Ask AI<b>{chatDocs.length}</b></button>
               </div>
               {panel === 'doc'
-                ? <Detail doc={focus} edits={edits} onConfirm={(k, v) => confirm(focus.id, k, v)} onConfirmAll={() => confirmAll(focus.id)} onStar={() => toggleStar(focus.id)}
+                ? <Detail doc={focus} edits={edits} onConfirm={(k, v) => confirm(focus.id, k, v)} onConfirmAll={() => confirmAll(focus.id)} onStar={() => toggleStar(focus.id)} onDelete={() => removeDocs([focus.id])}
                     onAsk={() => askAbout([focus.id])} onExport={(fmt) => exportIds([focus.id], fmt)} onPop={() => popOut(focus.id)} onView={() => setViewId(focus.id)} onClose={() => setDrawer(false)} />
                 : <Chat docs={chatDocs} fromList={picks.length > 0} msgs={msgs} history={history} activeId={chat.active} onNew={newChat} onSwitch={(id) => setChat((c) => ({ ...c, active: id }))} onDelete={deleteChat} busy={busy} onSend={send} onRemove={(id) => setPicks((p) => p.filter((x) => x !== id))}
                     onExpand={() => { setView('chat'); setQuery(''); setDrawer(false); }} onSource={popOut} onClose={() => setDrawer(false)} />}
@@ -148,7 +161,8 @@ export default function Workspace({ onSignOut }) {
       {floats.map((id, i) => byId.get(id) && <FloatDoc key={id} doc={byId.get(id)} index={i} onExpand={() => { setFloats((f) => f.filter((x) => x !== id)); setViewId(id); }} onClose={() => setFloats((f) => f.filter((x) => x !== id))} />)}
       {viewId && byId.get(viewId) && <Viewer doc={byId.get(viewId)} onShrink={() => { popOut(viewId); setViewId(null); }} onClose={() => setViewId(null)} />}
       {upload && <UploadSheet initialFiles={upload.files} nextId={Math.max(...base.map((d) => d.id)) + 1} onClose={() => setUpload(null)} onSave={saveUploads} />}
-      {toast && <div className="toast" role="status"><Icon n="check" size={16} />{toast}</div>}
+      {gone ? <div className="toast" role="status"><Icon n="trash" size={16} />{plural(gone.length, 'document')} deleted<button onClick={undoRemove}>Undo</button></div>
+        : toast && <div className="toast" role="status"><Icon n="check" size={16} />{toast}</div>}
     </div>
   );
 }

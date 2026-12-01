@@ -56,7 +56,7 @@ function Json({ obj }) {
   );
 }
 
-export default function Detail({ doc, edits, onConfirm, onConfirmAll, onStar, onAsk, onExport, onPop, onView, onClose }) {
+export default function Detail({ doc, edits, onConfirm, onConfirmAll, onStar, onDelete, onAsk, onExport, onPop, onView, onClose }) {
   const [tab, setTab] = useState('data');
   const [copied, setCopied] = useState(false);
   const fields = effFields(doc, edits);
@@ -76,6 +76,7 @@ export default function Detail({ doc, edits, onConfirm, onConfirmAll, onStar, on
         <button className="btn primary" onClick={onAsk}><Icon n="spark" size={16} />Ask about this</button>
         <ExportMenu onExport={onExport} />
         <button className={'iconBtn star' + (doc.star ? ' on' : '')} aria-label={doc.star ? 'Remove favorite' : 'Add favorite'} aria-pressed={doc.star} onClick={onStar}><Icon n="star" size={18} fill={doc.star ? 'currentColor' : 'none'} /></button>
+        <button className="iconBtn" aria-label="Delete document" title="Delete document" onClick={onDelete}><Icon n="trash" size={18} /></button>
       </div>
       <Pipeline doc={doc} flags={flags} confirmed={fields.filter((f) => f.ok).length} />
       <div className="tabs" role="tablist" aria-label="Document view">

@@ -349,3 +349,4 @@ select.on { border-color: var(--brand); background-color: var(--brand-soft); col
   .iconBtn, .star { min-width: 44px; min-height: 44px; } .seg button { min-height: 40px; min-width: 44px; } select { height: 44px; }
   .ctxChip button { width: 32px; height: 32px; }
 }
+.toast button { margin-left: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; } .toast button:hover { background: rgba(255, 255, 255, .26); }

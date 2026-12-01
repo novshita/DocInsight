@@ -7,7 +7,7 @@ import { VIEW_TITLE } from './Shell.jsx';
 const PAGE = 40;
 const SORTS = ['Newest first', 'Oldest first', 'Name A–Z', 'Lowest confidence'];
 
-export default function DocList({ dupes, docs, view, query, picks, focusId, onFocus, onView, onPick, onStar, onAsk, onExport, onClear, onUpload }) {
+export default function DocList({ dupes, docs, view, query, picks, focusId, onFocus, onView, onPick, onStar, onAsk, onExport, onDelete, onClear, onUpload }) {
   const [typeF, setTypeF] = useState('All types');
   const [statusF, setStatusF] = useState('Any status');
   const [sort, setSort] = useState('Newest first');
@@ -108,6 +108,7 @@ export default function DocList({ dupes, docs, view, query, picks, focusId, onFo
           <span className="grow" />
           <button className="btn primary" onClick={onAsk}><Icon n="spark" size={16} />Ask AI</button>
           <ExportMenu up onExport={onExport} />
+          <button className="btn quiet" onClick={onDelete}><Icon n="trash" size={16} />Delete</button>
           <button className="btn quiet" onClick={onClear}>Clear</button>
         </div>
       )}

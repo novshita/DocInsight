@@ -3,6 +3,7 @@ import { REVIEW_BELOW } from './data.js';
 
 const P = {
   file: <path d="M5 2.5h6.5L15 6v11.5H5zM11.5 2.5V6H15" />,
+  trash: <path d="M4 5.5h12M8 5.5V3.5h4v2M5.5 5.5l.7 11h7.6l.7-11M8.5 9v5M11.5 9v5" />,
   search: <><circle cx="9" cy="9" r="5.5" /><path d="m13.5 13.5 3.5 3.5" /></>,
   upload: <path d="M10 13V3.5m0 0L6.5 7M10 3.5 13.5 7M3.5 13.5v3h13v-3" />,
   download: <path d="M10 3v9m0 0 3.5-3.5M10 12 6.5 8.5M3.5 13.5v3h13v-3" />,
