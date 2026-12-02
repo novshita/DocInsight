@@ -77,7 +77,7 @@ export function Login({ onSignIn }) {
     <main className="login">
       <form className="loginForm" onSubmit={(e) => { e.preventDefault(); onSignIn(); }}>
         <ThemeToggle />
-        <Logo size={34} />
+        <Logo size={40} />
         <h1>Welcome <em>back</em></h1>
         <p className="lead">Sign in to search your library and ask questions across your documents.</p>
         <label className="fld">Work email<input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="username" /></label>

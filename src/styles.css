@@ -48,7 +48,7 @@ small { font-size: 12px; }
 .btn.quiet { color: var(--muted); } .btn.quiet:hover { color: var(--ink); background: var(--line2); }
 .btn.sm { height: 30px; padding: 0 11px; font-size: 12.5px; border-radius: 8px; background: var(--brand-soft); color: var(--brand-d); }
 .btn.sm.primary { background: var(--fill); color: #fff; } .btn.sm.ghost { background: var(--card); color: var(--ink); }
-.btn.lg { height: 46px; width: 100%; font-size: 15px; border-radius: 12px; }
+.btn.lg { height: 54px; width: 100%; font-size: 16px; border-radius: 12px; }
 .iconBtn { width: 36px; height: 36px; border-radius: 10px; display: grid; place-items: center; color: var(--muted); }
 .iconBtn:hover { background: var(--line2); color: var(--ink); }
 .iconBtn.star.on, .star.on { color: #d99a2b; }
@@ -80,19 +80,19 @@ select.on { border-color: var(--brand); background-color: var(--brand-soft); col
 
 /* ---------- Login ---------- */
 .login { min-height: 100%; display: grid; grid-template-columns: 1fr 1fr; background: var(--card); }
-.loginForm { padding: clamp(32px, 6vh, 64px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
-.loginForm > * { width: 100%; max-width: 440px; } .loginForm { gap: 14px; }
-.loginForm h1 { font-size: 34px; letter-spacing: -.03em; margin-top: 18px; } .loginForm h1 em, .loginHero h2 em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--brand-d); }
-.lead { color: var(--muted); margin-bottom: 8px; }
-.fld { display: grid; gap: 6px; font-weight: 600; font-size: 13px; }
-.fld input { height: 44px; border: 1px solid var(--control); border-radius: 11px; padding: 0 14px; font-weight: 400; font-size: 14.5px; background: var(--card); min-width: 0; }
+.loginForm { padding: clamp(32px, 5vh, 56px) clamp(28px, 4vw, 64px); display: flex; flex-direction: column; justify-content: center; align-items: center; }
+.loginForm > * { width: 100%; max-width: 520px; } .loginForm { gap: 18px; }
+.loginForm h1 { font-size: 44px; letter-spacing: -.03em; margin-top: 22px; } .loginForm h1 em, .loginHero h2 em { font-family: var(--serif); font-style: italic; font-weight: 500; color: var(--brand-d); }
+.lead { color: var(--muted); margin-bottom: 10px; font-size: 16px; line-height: 1.55; }
+.fld { display: grid; gap: 8px; font-weight: 600; font-size: 14px; }
+.fld input { height: 52px; border: 1px solid var(--control); border-radius: 12px; padding: 0 16px; font-weight: 400; font-size: 16px; background: var(--card); min-width: 0; }
 .fld input:focus { outline: 2px solid var(--brand); outline-offset: -1px; border-color: transparent; }
 .pw { position: relative; display: block; } .pw input { width: 100%; padding-right: 64px; }
-.pw button { position: absolute; right: 12px; top: 50%; transform: translateY(-50%); color: var(--brand-d); font-weight: 600; font-size: 13px; }
-.between { display: flex; justify-content: space-between; align-items: center; font-size: 13px; }
+.pw button { position: absolute; right: 14px; top: 50%; transform: translateY(-50%); color: var(--brand-d); font-weight: 600; font-size: 14px; }
+.between { display: flex; justify-content: space-between; align-items: center; font-size: 14px; }
 .remember { display: flex; gap: 8px; align-items: center; color: var(--ink2); } .between a { color: var(--brand-d); font-weight: 600; text-decoration: none; }
-.or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 12.5px; } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
-.loginForm > .guest { width: auto; } .guest { align-self: center; display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; color: var(--muted); font-weight: 600; font-size: 13px; } .guest:hover { color: var(--brand-d); }
+.or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 13.5px; } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
+.loginForm > .guest { width: auto; } .guest { align-self: center; display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; color: var(--muted); font-weight: 600; font-size: 14px; } .guest:hover { color: var(--brand-d); }
 .loginHero { position: relative; overflow: hidden; padding: clamp(32px, 6vh, 64px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 12px; color: #fff;
   background: radial-gradient(900px 500px at 85% 0%, rgba(43, 100, 193, .45), transparent 60%), linear-gradient(160deg, #0c2752 0%, #041231 100%); }
 .loginHero::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -60px; height: 220px; opacity: .22;
@@ -372,3 +372,4 @@ select.on { border-color: var(--brand); background-color: var(--brand-soft); col
   .ctxChip button { width: 32px; height: 32px; }
 }
 .toast button { margin-left: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; } .toast button:hover { background: rgba(255, 255, 255, .26); }
+@media (max-height: 800px) { .loginForm { gap: 13px; } .loginForm h1 { font-size: 38px; margin-top: 12px; } .fld input { height: 46px; } .loginForm .btn.lg { height: 48px; } }
