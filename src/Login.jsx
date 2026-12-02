@@ -2,9 +2,46 @@ import { useEffect, useState } from 'react';
 import { USER } from './data.js';
 import { Icon, Logo, ThemeToggle } from './ui.jsx';
 
-const STEPS = [['Upload', 'Drop a pile of PDFs'], ['Extract', 'Fields, structured and scored'], ['Ask', 'Answers that cite their source']];
-const FILES = [['Meridian-Logistics-Invoice-8842.pdf', 'Invoice'], ['Atlas-Mutual-NDA.pdf', 'NDA'], ['Summit-Bank-Statement-Sep-2026.pdf', 'Bank statement'], ['Northwind-MSA-2026.pdf', 'Contract']];
-const FIELDS = [['vendor', 'Meridian Logistics', 99], ['invoice_number', 'INV-8842', 99], ['due_date', '2026-10-28', 97], ['total_due', '$48,250.00', 98]];
+const STEPS = [['1 · Upload', 'Drop in any PDF.'], ['2 · Extract', 'Key fields, pulled and checked.'], ['3 · Ask', 'Answers that cite their source.']];
+const LABELS = ['01 · UPLOAD', '02 · EXTRACT', '03 · ASK'];
+const FIELDS = [['Vendor', 'Meridian Logistics'], ['Invoice no.', 'INV-8842'], ['Due date', '2026-10-28'], ['Total', '$48,250.00']];
+const STEP_MS = 2600;
+
+// A card the step is not on shows three grey lines, so the deck reads as paper behind paper.
+const Skeleton = ({ w }) => <div className="dkSkel">{w.map((x) => <i key={x} style={{ width: x }} />)}</div>;
+
+function Card({ n, step }) {
+  const on = step === n;
+  const pos = 'p' + ((n - step + 3) % 3);
+  return (
+    <div className={'dkCard ' + pos} aria-hidden={!on}>
+      <span className="dkLab">{LABELS[n]}</span>
+      {on && n === 0 && (
+        <div className="dkBody dkUp">
+          <div className="dkDrop"><div className="dkFile"><span className="dkPdf">PDF</span><span><b>Meridian-Logistics-Invoice-8842.pdf</b><small>214 KB</small></span></div></div>
+          <div className="dkProg"><div><i /></div><span>Classified: Invoice</span></div>
+        </div>
+      )}
+      {on && n === 1 && (
+        <>
+          <div className="dkBody dkFields">{FIELDS.map(([k, v], i) => <div key={k} style={{ '--k': i }}><span>{k}</span><b>{v}</b></div>)}</div>
+          <div className="dkScan" />
+        </>
+      )}
+      {on && n === 2 && (
+        <div className="dkBody dkAsk">
+          <div className="dkQ">When is the Meridian invoice due?</div>
+          <div className="dkA">
+            <small>DocInsight</small>
+            <p>Invoice INV-8842 is due on <mark>2026-10-28</mark> (Net 30). Total due: $48,250.00.</p>
+            <span className="dkSrc"><em>SOURCE</em><b>Meridian-Logistics-Invoice-8842</b></span>
+          </div>
+        </div>
+      )}
+      {!on && <Skeleton w={[['70%', '90%', '55%'], ['60%', '85%', '72%'], ['50%', '88%', '66%']][n]} />}
+    </div>
+  );
+}
 
 // Three-beat product loop: upload, extract, ask. Pauses on hover and respects reduced motion.
 function Demo() {
@@ -12,30 +49,22 @@ function Demo() {
   const [hold, setHold] = useState(false);
   useEffect(() => {
     if (hold || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return undefined;
-    const t = setInterval(() => setI((x) => (x + 1) % 3), 4200);
+    const t = setInterval(() => setI((x) => (x + 1) % 3), STEP_MS);
     return () => clearInterval(t);
   }, [hold]);
   return (
-    <div className="demo" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}>
-      <div className="demoTabs" role="tablist" aria-label="How DocInsight works">
-        {STEPS.map(([t], n) => <button key={t} role="tab" aria-selected={i === n} className={i === n ? 'on' : n < i ? 'done' : ''} onClick={() => setI(n)}><i>{n < i ? <Icon n="check" size={12} strokeWidth="2.6" /> : n + 1}</i>{t}</button>)}
+    <div className={'dk' + (hold ? ' hold' : '')} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} style={{ '--step': STEP_MS + 'ms' }}>
+      <div className="dkDeck" role="img" aria-label="DocInsight in three steps: upload a PDF, extract its fields, ask a question and get a cited answer">
+        {[2, 1, 0].map((n) => <Card key={n} n={n} step={i} />)}
       </div>
-      <div className="demoStage" key={i}>
-        {i === 0 && FILES.map(([n, t], k) => <div key={n} className="dFile" style={{ '--k': k }}><Icon n="file" size={18} /><span>{n}</span><em>{t}</em></div>)}
-        {i === 1 && (
-          <div className="dCard">
-            <header><strong>Meridian-Logistics-Invoice-8842.pdf</strong><em className="chip t-invoice">Invoice</em></header>
-            {FIELDS.map(([k, v, c], n) => <div key={k} className="dField" style={{ '--k': n }}><code>{k}</code><span>{v}</span><em className="conf">{c}%</em></div>)}
-          </div>
-        )}
-        {i === 2 && (
-          <div className="dChat">
-            <div className="me" style={{ '--k': 0 }}>When is the Meridian invoice due?</div>
-            <div className="ai" style={{ '--k': 2 }}><small><Icon n="spark" size={13} />DocInsight</small><p>Invoice INV-8842 is due on <mark>2026-10-28</mark> (Net 30). The total due is $48,250.00.</p><div className="sources"><span>Sources</span><button tabIndex={-1}><Icon n="file" size={12} />Meridian-Logistics-Invoice-8842</button></div></div>
-          </div>
-        )}
+      <div className="dkSteps" role="tablist" aria-label="How DocInsight works">
+        {STEPS.map(([t, sub], n) => (
+          <button key={t} role="tab" aria-selected={i === n} className={i === n ? 'on' : ''} onClick={() => setI(n)}>
+            <span className="dkSeg">{n < i ? <i className="full" /> : i === n && <i key={i} />}</span>
+            <b>{t}</b><span>{sub}</span>
+          </button>
+        ))}
       </div>
-      <p className="demoCap"><b>{STEPS[i][0]}.</b> {STEPS[i][1]}</p>
     </div>
   );
 }
