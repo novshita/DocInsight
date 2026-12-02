@@ -93,44 +93,42 @@ select.on { border-color: var(--brand); background-color: var(--brand-soft); col
 .remember { display: flex; gap: 8px; align-items: center; color: var(--ink2); } .between a { color: var(--brand-d); font-weight: 600; text-decoration: none; }
 .or { display: flex; align-items: center; gap: 12px; color: var(--faint); font-size: 13.5px; } .or::before, .or::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .loginForm > .guest { width: auto; } .guest { align-self: center; display: inline-flex; gap: 4px; align-items: center; margin-top: 4px; color: var(--muted); font-weight: 600; font-size: 14px; } .guest:hover { color: var(--brand-d); }
-.loginHero { position: relative; overflow: hidden; padding: clamp(32px, 5vh, 56px) clamp(28px, 4vw, 64px); display: flex; flex-direction: column; justify-content: center; gap: 12px; color: #fff;
+.loginHero { position: relative; overflow: hidden; padding: clamp(32px, 6vh, 64px) clamp(28px, 5vw, 72px); display: flex; flex-direction: column; justify-content: center; gap: 12px; color: #fff;
   background: radial-gradient(900px 500px at 85% 0%, rgba(43, 100, 193, .45), transparent 60%), linear-gradient(160deg, #0c2752 0%, #041231 100%); }
-.loginHero::after { content: ''; position: absolute; left: -10%; right: -10%; bottom: -60px; height: 220px; opacity: .22;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 220' preserveAspectRatio='none'%3E%3Cpath d='M0 90c180-60 330 50 560 10s360-50 520 0 260 40 360 0v120H0z' fill='%232b64c1'/%3E%3C/svg%3E") center/100% 100% no-repeat; pointer-events: none; }
-.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 13px; font-weight: 600; color: #9dbdf0; }
-.loginHero h2 { font-size: clamp(34px, 3.8vw, 54px); letter-spacing: -.03em; line-height: 1.1; margin-bottom: 14px; } .loginHero h2 em { color: #8fb4f2; }
-.dk { position: relative; z-index: 1; max-width: 620px; width: 100%; }
+.eyebrow { text-transform: uppercase; letter-spacing: .14em; font-size: 12px; font-weight: 600; color: #9dbdf0; }
+.loginHero h2 { font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.03em; line-height: 1.1; margin-bottom: 14px; } .loginHero h2 em { color: #8fb4f2; }
+.dk { position: relative; z-index: 1; max-width: 540px; width: 100%; }
 @keyframes dk-drop { from { opacity: 0; transform: translateY(-24px) rotate(-4deg); } to { opacity: 1; transform: none; } }
 @keyframes dk-pop { from { opacity: 0; transform: translateY(8px) scale(.97); } to { opacity: 1; transform: none; } }
 @keyframes dk-grow { from { width: 0; } to { width: 100%; } }
 @keyframes dk-type { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
 @keyframes dk-scan { from { top: 0; opacity: 1; } to { top: 96%; opacity: 0; } }
-.dkDeck { position: relative; height: 420px; margin-top: 8px; }
-.dkCard { position: absolute; left: 0; right: 0; bottom: 0; height: 296px; padding: 22px; overflow: hidden; border-radius: 22px; background: linear-gradient(180deg, #131d3f, #0a1027); border: 1px solid rgba(255, 255, 255, .14); transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s, border-color .5s, box-shadow .5s; }
+.dkDeck { position: relative; height: 366px; margin-top: 8px; }
+.dkCard { position: absolute; left: 0; right: 0; bottom: 0; height: 254px; padding: 18px; overflow: hidden; border-radius: 22px; background: linear-gradient(180deg, #131d3f, #0a1027); border: 1px solid rgba(255, 255, 255, .14); transform-origin: 50% 100%; transition: transform .7s cubic-bezier(.2, .8, .2, 1), opacity .5s, border-color .5s, box-shadow .5s; }
 .dkCard.p0 { transform: none; opacity: 1; z-index: 3; border-color: #5b8cff; box-shadow: 0 40px 90px rgba(20, 50, 130, .55); }
-.dkCard.p1 { transform: translateY(-62px) scale(.93); opacity: .62; z-index: 2; }
-.dkCard.p2 { transform: translateY(-128px) scale(.86); opacity: .36; z-index: 1; }
-.dkLab { font: 500 13px var(--mono); letter-spacing: .08em; color: #8fb0f5; }
-.dkBody { position: absolute; left: 22px; right: 22px; top: 54px; display: flex; flex-direction: column; gap: 10px; animation: fade .25s both; }
-.dkSkel { position: absolute; left: 22px; right: 22px; top: 62px; display: flex; flex-direction: column; gap: 12px; } .dkSkel i { display: block; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .08); } .dkSkel i:first-child { background: rgba(255, 255, 255, .1); }
-.dkUp { bottom: 22px; gap: 16px; } .dkDrop { flex: 1; display: grid; place-items: center; border: 2px dashed rgba(143, 176, 245, .5); border-radius: 14px; }
+.dkCard.p1 { transform: translateY(-54px) scale(.93); opacity: .62; z-index: 2; }
+.dkCard.p2 { transform: translateY(-112px) scale(.86); opacity: .36; z-index: 1; }
+.dkLab { font: 500 12px var(--mono); letter-spacing: .08em; color: #8fb0f5; }
+.dkBody { position: absolute; left: 18px; right: 18px; top: 48px; display: flex; flex-direction: column; gap: 8px; animation: fade .25s both; }
+.dkSkel { position: absolute; left: 18px; right: 18px; top: 56px; display: flex; flex-direction: column; gap: 12px; } .dkSkel i { display: block; height: 10px; border-radius: 5px; background: rgba(255, 255, 255, .08); } .dkSkel i:first-child { background: rgba(255, 255, 255, .1); }
+.dkUp { bottom: 18px; gap: 14px; } .dkDrop { flex: 1; display: grid; place-items: center; border: 2px dashed rgba(143, 176, 245, .5); border-radius: 14px; }
 .dkFile { display: flex; align-items: center; gap: 12px; padding: 12px 14px; background: #1a2650; border: 1px solid rgba(255, 255, 255, .14); border-radius: 12px; animation: dk-drop .5s cubic-bezier(.2, .8, .2, 1) both; } .dkFile > span:last-child { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-.dkFile b { font-size: 15px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dkFile small { font-size: 13px; color: #a9b8d6; }
+.dkFile b { font-size: 13px; color: #fff; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } .dkFile small { font-size: 12px; color: #a9b8d6; }
 .dkPdf { flex: none; width: 34px; height: 42px; border-radius: 6px; background: #2a3a74; display: grid; place-items: center; color: #bfd2ff; font-weight: 700; font-size: 10px; }
 .dkProg { display: flex; align-items: center; gap: 10px; } .dkProg > div { flex: 1; height: 6px; border-radius: 99px; background: rgba(255, 255, 255, .12); overflow: hidden; } .dkProg i { display: block; height: 100%; background: #5b8cff; animation: dk-grow .7s .35s ease-out both; }
-.dkProg span { font-size: 13px; font-weight: 600; color: #bfd2ff; background: rgba(143, 176, 245, .18); border-radius: 999px; padding: 4px 9px; animation: dk-pop .3s 1.05s both; white-space: nowrap; }
-.dkFields > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 12px 14px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px; animation: dk-pop .35s both; animation-delay: calc(.1s + var(--k) * .2s); }
-.dkFields span { font: 500 12px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #a9b8d6; } .dkFields b { font-size: 16px; color: #fff; }
+.dkProg span { font-size: 12px; font-weight: 600; color: #bfd2ff; background: rgba(143, 176, 245, .18); border-radius: 999px; padding: 4px 9px; animation: dk-pop .3s 1.05s both; white-space: nowrap; }
+.dkFields > div { display: flex; justify-content: space-between; align-items: center; gap: 10px; padding: 10px 12px; background: rgba(255, 255, 255, .06); border: 1px solid rgba(255, 255, 255, .1); border-radius: 10px; animation: dk-pop .35s both; animation-delay: calc(.1s + var(--k) * .2s); }
+.dkFields span { font: 500 11px var(--mono); letter-spacing: .06em; text-transform: uppercase; color: #a9b8d6; } .dkFields b { font-size: 14px; color: #fff; }
 .dkScan { position: absolute; left: 0; right: 0; top: 0; height: 2px; background: #5b8cff; box-shadow: 0 0 16px 3px rgba(91, 140, 255, .7); animation: dk-scan .9s ease-in-out both; }
-.dkAsk { gap: 12px; } .dkQ { align-self: flex-start; background: #2f5fc4; color: #fff; font-weight: 500; font-size: 16px; padding: 12px 16px; border-radius: 12px; animation: dk-type .6s steps(26) both; }
-.dkA { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; animation: dk-pop .4s .65s both; } .dkA small { font-size: 13px; font-weight: 600; color: #8fb0f5; } .dkA p { font-size: 16px; line-height: 1.5; color: #fff; }
+.dkAsk { gap: 12px; } .dkQ { align-self: flex-start; background: #2f5fc4; color: #fff; font-weight: 500; font-size: 14px; padding: 10px 14px; border-radius: 12px; animation: dk-type .6s steps(26) both; }
+.dkA { display: flex; flex-direction: column; gap: 8px; padding: 12px 14px; background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .12); border-radius: 12px; animation: dk-pop .4s .65s both; } .dkA small { font-size: 12px; font-weight: 600; color: #8fb0f5; } .dkA p { font-size: 14px; line-height: 1.5; color: #fff; }
 .dkA mark { background: rgba(143, 176, 245, .25); color: #d6e3ff; border-radius: 4px; padding: 0 4px; }
-.dkSrc { display: flex; align-items: center; gap: 6px; animation: dk-pop .3s 1.15s both; } .dkSrc em { font: 500 12px var(--mono); letter-spacing: .08em; color: #a9b8d6; font-style: normal; } .dkSrc b { font-size: 13px; font-weight: 600; color: #bfd2ff; background: rgba(143, 176, 245, .18); border-radius: 999px; padding: 3px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dkSrc { display: flex; align-items: center; gap: 6px; animation: dk-pop .3s 1.15s both; } .dkSrc em { font: 500 11px var(--mono); letter-spacing: .08em; color: #a9b8d6; font-style: normal; } .dkSrc b { font-size: 12px; font-weight: 600; color: #bfd2ff; background: rgba(143, 176, 245, .18); border-radius: 999px; padding: 3px 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dkSteps { display: flex; gap: 14px; margin-top: 22px; }
 .dkSteps button { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 6px; text-align: left; }
 .dkSeg { width: 100%; height: 3px; border-radius: 2px; background: rgba(255, 255, 255, .16); overflow: hidden; margin-bottom: 6px; } .dkSeg i { display: block; height: 100%; background: #8fb0f5; animation: dk-grow var(--step) linear both; } .dkSeg i.full { animation: none; width: 100%; }
 .dk.hold .dkSeg i { animation-play-state: paused; }
-.dkSteps b { font-size: 20px; line-height: 1.2; letter-spacing: -.02em; color: #9db0d8; transition: color .4s; } .dkSteps button > span:last-child { font-size: 14px; line-height: 1.4; color: #9db0d8; transition: color .4s; }
+.dkSteps b { font-size: 18px; line-height: 1.2; letter-spacing: -.02em; color: #9db0d8; transition: color .4s; } .dkSteps button > span:last-child { font-size: 13px; line-height: 1.4; color: #9db0d8; transition: color .4s; }
 .dkSteps .on b { color: #fff; } .dkSteps .on > span:last-child { color: #c9d6f2; }
 .dkSteps button:focus-visible { outline: 2px solid #8fb0f5; outline-offset: 4px; border-radius: 4px; }
 @media (prefers-reduced-motion: reduce) { .dk * { animation-duration: .01ms !important; animation-delay: 0s !important; transition: none !important; } }
@@ -372,4 +370,21 @@ select.on { border-color: var(--brand); background-color: var(--brand-soft); col
   .ctxChip button { width: 32px; height: 32px; }
 }
 .toast button { margin-left: 6px; padding: 4px 10px; border-radius: 8px; background: rgba(255, 255, 255, .16); color: #fff; font-weight: 600; } .toast button:hover { background: rgba(255, 255, 255, .26); }
-@media (max-height: 800px) { .dkDeck { height: 372px; } .dkCard { height: 256px; padding: 18px; } .dkBody { top: 48px; } .loginHero h2 { font-size: clamp(32px, 3.4vw, 44px); } .loginForm { gap: 13px; } .loginForm h1 { font-size: 38px; margin-top: 12px; } .fld input { height: 46px; } .loginForm .btn.lg { height: 48px; } }
+@media (max-height: 800px) { .loginForm { gap: 13px; } .loginForm h1 { font-size: 38px; margin-top: 12px; } .fld input { height: 46px; } .loginForm .btn.lg { height: 48px; } }
+.loginHero > * { width: 100%; max-width: 540px; margin-inline: auto; }
+
+@keyframes dk-float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-10px); } }
+@keyframes dk-glow { 0%, 100% { opacity: .55; transform: translate(0, 0) scale(1); } 50% { opacity: .9; transform: translate(14px, -18px) scale(1.12); } }
+@keyframes dk-hl { 0% { width: 0; } 55%, 100% { width: 100%; } }
+.dkGlow { position: absolute; z-index: 0; border-radius: 50%; filter: blur(46px); pointer-events: none; animation: dk-glow 6s ease-in-out infinite; }
+.dkGlow.g1 { width: 220px; height: 220px; left: -60px; top: 40px; background: rgba(91, 140, 255, .55); }
+.dkGlow.g2 { width: 180px; height: 180px; right: -40px; bottom: 90px; background: rgba(143, 110, 255, .4); animation-delay: -3s; }
+.dkFloat { position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(19, 29, 63, .82); backdrop-filter: blur(8px); border: 1px solid rgba(143, 176, 245, .35); box-shadow: 0 0 28px rgba(91, 140, 255, .35), 0 12px 30px rgba(4, 18, 49, .5); animation: dk-float 5s ease-in-out infinite; pointer-events: none; }
+.dkFloat b { display: block; font-size: 13px; color: #fff; } .dkFloat small { font-size: 11.5px; color: #a9b8d6; }
+.fFiles { left: -22px; top: -14px; }
+.fStack { position: relative; width: 38px; height: 34px; } .fStack i { position: absolute; width: 22px; height: 28px; border-radius: 4px; background: #2a3a74; border: 1px solid #5b8cff; } .fStack i:nth-child(1) { left: 0; top: 4px; opacity: .5; } .fStack i:nth-child(2) { left: 8px; top: 2px; opacity: .75; } .fStack i:nth-child(3) { left: 16px; top: 0; }
+.fRead { right: -22px; top: 56px; flex-direction: column; align-items: flex-start; gap: 6px; width: 150px; animation-delay: -2.5s; }
+.fLine { display: block; width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); } .fLine.s { width: 60%; }
+.fLine.hl { position: relative; } .fLine.hl u { position: absolute; left: 0; top: -2px; height: 10px; border-radius: 3px; background: rgba(143, 176, 245, .55); box-shadow: 0 0 12px rgba(143, 176, 245, .9); animation: dk-hl 2.4s ease-in-out infinite alternate; }
+@media (max-width: 1100px) { .dkFloat { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dkFloat, .dkGlow, .fLine u { animation: none !important; } }

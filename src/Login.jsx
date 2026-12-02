@@ -54,6 +54,14 @@ function Demo() {
   }, [hold]);
   return (
     <div className={'dk' + (hold ? ' hold' : '')} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} style={{ '--step': STEP_MS + 'ms' }}>
+      <div className="dkGlow g1" aria-hidden="true" /><div className="dkGlow g2" aria-hidden="true" />
+      <div className="dkFloat fFiles" aria-hidden="true">
+        <span className="fStack"><i /><i /><i /></span><span><b>8 files</b><small>merged into one</small></span>
+      </div>
+      <div className="dkFloat fRead" aria-hidden="true">
+        <small>Reading…</small>
+        <span className="fLine" /><span className="fLine hl"><u /></span><span className="fLine s" />
+      </div>
       <div className="dkDeck" role="img" aria-label="DocInsight in three steps: upload a PDF, extract its fields, ask a question and get a cited answer">
         {[2, 1, 0].map((n) => <Card key={n} n={n} step={i} />)}
       </div>
@@ -92,7 +100,7 @@ export function Login({ onSignIn }) {
       </form>
       <section className="loginHero" aria-label="Product preview">
         <p className="eyebrow">Document workspace</p>
-        <h2>Every document, <em>understood.</em></h2>
+        <h2>Upload a document.<br /><em>Get answers.</em></h2>
         <Demo />
       </section>
     </main>
