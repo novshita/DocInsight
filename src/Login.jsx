@@ -5,7 +5,7 @@ import { Icon, Logo, ThemeToggle } from './ui.jsx';
 const STEPS = [['1 · Upload', 'Drop in any PDF.'], ['2 · Extract', 'Key fields, pulled and checked.'], ['3 · Ask', 'Answers that cite their source.']];
 const LABELS = ['01 · UPLOAD', '02 · EXTRACT', '03 · ASK'];
 const FIELDS = [['Vendor', 'Meridian Logistics'], ['Invoice no.', 'INV-8842'], ['Due date', '2026-10-28'], ['Total', '$48,250.00']];
-const STEP_MS = 2600;
+const STEP_MS = 1800; // three steps, so one full loop is 5.4s
 
 // A card the step is not on shows three grey lines, so the deck reads as paper behind paper.
 const Skeleton = ({ w }) => <div className="dkSkel">{w.map((x) => <i key={x} style={{ width: x }} />)}</div>;
