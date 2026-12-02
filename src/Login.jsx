@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { USER } from './data.js';
 import { Icon, Logo, ThemeToggle } from './ui.jsx';
+import ShinyText from './ShinyText.jsx';
 
 const STEPS = [['1 · Upload', 'Drop in any PDF.'], ['2 · Extract', 'Key fields, pulled and checked.'], ['3 · Ask', 'Answers that cite their source.']];
 const LABELS = ['01 · UPLOAD', '02 · EXTRACT', '03 · ASK'];
@@ -24,7 +25,7 @@ function Card({ n, step }) {
       )}
       {on && n === 1 && (
         <>
-          <div className="dkBody dkFields">{FIELDS.map(([k, v], i) => <div key={k} style={{ '--k': i }}><span>{k}</span><b>{v}</b></div>)}</div>
+          <div className="dkBody dkFields">{FIELDS.map(([k, v], i) => <div key={k} style={{ '--k': i }}><span>{k}</span><b>{v}</b>{i > 1 && <em className={'dkPop' + (i === 2 ? ' l' : '')}><small>{k}</small>{v}</em>}</div>)}</div>
           <div className="dkScan" />
         </>
       )}
@@ -34,6 +35,7 @@ function Card({ n, step }) {
           <div className="dkA">
             <small>DocInsight</small>
             <p>Invoice INV-8842 is due on <mark>2026-10-28</mark> (Net 30). Total due: $48,250.00.</p>
+            <em className="dkPop l" style={{ top: 4, '--k': 0 }}><small>Due date</small>2026-10-28</em><em className="dkPop" style={{ top: 58, '--k': 1 }}><small>Total</small>$48,250.00</em>
             <span className="dkSrc"><em>SOURCE</em><b>Meridian-Logistics-Invoice-8842</b></span>
           </div>
         </div>
@@ -55,13 +57,26 @@ function Demo() {
   return (
     <div className={'dk' + (hold ? ' hold' : '')} onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)} style={{ '--step': STEP_MS + 'ms' }}>
       <div className="dkGlow g1" aria-hidden="true" /><div className="dkGlow g2" aria-hidden="true" />
+      {/* Each floating piece belongs to one step and pops in with it. */}
+      {i === 0 && <>
       <div className="dkFloat fFiles" aria-hidden="true">
         <span className="fStack"><i /><i /><i /></span><span><b>8 files</b><small>merged into one</small></span>
       </div>
+      <div className="dkFloat fSafe" aria-hidden="true"><span className="fLock" /><span><b>Stored securely</b><small>encrypted · 214 KB</small></span></div>
+      </>}
+      {i === 1 && <>
+      <div className="dkFloat fConf" aria-hidden="true"><span className="fRing"><b>98%</b></span><span><b>Verified</b><small>matches source</small></span></div>
+      </>}
+      {i === 2 && <>
       <div className="dkFloat fRead" aria-hidden="true">
         <small>Reading…</small>
         <span className="fLine" /><span className="fLine hl"><u /></span><span className="fLine s" />
       </div>
+      <div className="dkFloat fQuote" aria-hidden="true">
+        <span className="fPage"><i /><i className="hl" /><i className="hl s" /><i /></span>
+        <span><b>Quote found</b><small>page 3 · line 12</small></span>
+      </div>
+      </>}
       <div className="dkDeck" role="img" aria-label="DocInsight in three steps: upload a PDF, extract its fields, ask a question and get a cited answer">
         {[2, 1, 0].map((n) => <Card key={n} n={n} step={i} />)}
       </div>
@@ -100,7 +115,7 @@ export function Login({ onSignIn }) {
       </form>
       <section className="loginHero" aria-label="Product preview">
         <p className="eyebrow">Document workspace</p>
-        <h2>Upload a document.<br /><em>Get answers.</em></h2>
+        <h2>Upload a document.<br /><em><ShinyText color="#8fb4f2" shineColor="#ffffff" speed={2.4} delay={0.8} glow={0.6}>Get answers.</ShinyText></em></h2>
         <Demo />
       </section>
     </main>

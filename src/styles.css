@@ -379,12 +379,32 @@ select.on { border-color: var(--brand); background-color: var(--brand-soft); col
 .dkGlow { position: absolute; z-index: 0; border-radius: 50%; filter: blur(46px); pointer-events: none; animation: dk-glow 6s ease-in-out infinite; }
 .dkGlow.g1 { width: 220px; height: 220px; left: -60px; top: 40px; background: rgba(91, 140, 255, .55); }
 .dkGlow.g2 { width: 180px; height: 180px; right: -40px; bottom: 90px; background: rgba(143, 110, 255, .4); animation-delay: -3s; }
-.dkFloat { position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(19, 29, 63, .82); backdrop-filter: blur(8px); border: 1px solid rgba(143, 176, 245, .35); box-shadow: 0 0 28px rgba(91, 140, 255, .35), 0 12px 30px rgba(4, 18, 49, .5); animation: dk-float 5s ease-in-out infinite; pointer-events: none; }
+.dkFloat { position: absolute; z-index: 4; display: flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 14px; background: rgba(19, 29, 63, .82); backdrop-filter: blur(8px); border: 1px solid rgba(143, 176, 245, .35); box-shadow: 0 0 28px rgba(91, 140, 255, .35), 0 12px 30px rgba(4, 18, 49, .5); animation: dk-float 5s ease-in-out var(--fd, 0s) infinite, dk-in .5s ease-out both; pointer-events: none; }
 .dkFloat b { display: block; font-size: 13px; color: #fff; } .dkFloat small { font-size: 11.5px; color: #a9b8d6; }
 .fFiles { left: -22px; top: -14px; }
 .fStack { position: relative; width: 38px; height: 34px; } .fStack i { position: absolute; width: 22px; height: 28px; border-radius: 4px; background: #2a3a74; border: 1px solid #5b8cff; } .fStack i:nth-child(1) { left: 0; top: 4px; opacity: .5; } .fStack i:nth-child(2) { left: 8px; top: 2px; opacity: .75; } .fStack i:nth-child(3) { left: 16px; top: 0; }
-.fRead { right: -22px; top: 56px; flex-direction: column; align-items: flex-start; gap: 6px; width: 150px; animation-delay: -2.5s; }
+.fRead { right: -22px; top: 64px; flex-direction: column; align-items: flex-start; gap: 6px; width: 150px; --fd: -2.5s; }
 .fLine { display: block; width: 100%; height: 6px; border-radius: 3px; background: rgba(255, 255, 255, .14); } .fLine.s { width: 60%; }
 .fLine.hl { position: relative; } .fLine.hl u { position: absolute; left: 0; top: -2px; height: 10px; border-radius: 3px; background: rgba(143, 176, 245, .55); box-shadow: 0 0 12px rgba(143, 176, 245, .9); animation: dk-hl 2.4s ease-in-out infinite alternate; }
-@media (max-width: 1100px) { .dkFloat { display: none; } }
-@media (prefers-reduced-motion: reduce) { .dkFloat, .dkGlow, .fLine u { animation: none !important; } }
+@media (max-width: 1280px) { .dkFloat, .dkPop { display: none; } }
+@media (prefers-reduced-motion: reduce) { .dkFloat, .dkGlow, .fLine u, .fRing, .dkPop { animation: none !important; } }
+
+@keyframes dk-pulse { 0%, 100% { box-shadow: 0 0 14px rgba(91, 140, 255, .5); } 50% { box-shadow: 0 0 28px rgba(143, 176, 245, .95); } }
+@keyframes dk-tag { 0%, 12% { opacity: 0; transform: translateY(6px) scale(.9); } 22%, 100% { opacity: 1; transform: none; } }
+.fQuote { left: -48px; bottom: 250px; --fd: -3.4s; }
+.fPage { display: flex; flex-direction: column; gap: 5px; width: 44px; padding: 8px 7px; border-radius: 6px; background: #e8eefc; transform: perspective(300px) rotateY(18deg) rotateX(6deg); box-shadow: -6px 6px 14px rgba(0, 0, 0, .4); }
+.fPage i { display: block; height: 4px; border-radius: 2px; background: #9aa8c8; } .fPage i.hl { background: #5b8cff; box-shadow: 0 0 8px #5b8cff; } .fPage i.s { width: 60%; }
+.fConf { right: -30px; top: -20px; --fd: -.8s; }
+.fRing { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: conic-gradient(#8fb0f5 0 98%, rgba(255, 255, 255, .14) 0); animation: dk-pulse 3s ease-in-out infinite; position: relative; }
+.fRing::before { content: ''; position: absolute; inset: 4px; border-radius: 50%; background: #131d3f; } .fRing b { position: relative; font-size: 11.5px; }
+@keyframes dk-in { from { opacity: 0; scale: .85; } to { opacity: 1; scale: 1; } }
+.fSafe { right: -30px; bottom: 120px; --fd: -2s; }
+.fLock { width: 16px; height: 12px; margin-top: 6px; border-radius: 3px; background: #8fb0f5; position: relative; box-shadow: 0 0 10px rgba(143, 176, 245, .9); } .fLock::before { content: ''; position: absolute; left: 3px; top: -8px; width: 6px; height: 8px; border: 2px solid #8fb0f5; border-bottom: 0; border-radius: 6px 6px 0 0; }
+@keyframes dk-lift { from { opacity: 0; transform: translate(-30px, 8px) scale(.8); } to { opacity: 1; transform: translateY(-6px) scale(1.08); } }
+.dkCard.p0 { overflow: visible; } .dkFields > div { position: relative; }
+.dkA { position: relative; }
+.dkPop { position: absolute; right: -80px; top: 50%; margin-top: -24px; z-index: 5; display: flex; flex-direction: column; gap: 1px; padding: 7px 14px; border-radius: 12px; font: 700 18px var(--mono); font-style: normal; color: #fff; white-space: nowrap; background: #2f5fc4; border: 1px solid #8fb0f5; box-shadow: 0 0 30px rgba(91, 140, 255, .85), 0 16px 30px rgba(4, 18, 49, .6); animation: dk-lift .6s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(.6s + var(--k, 0) * .25s); pointer-events: none; }
+.dkPop small { font: 600 10px var(--mono); letter-spacing: .1em; text-transform: uppercase; color: #cfe0ff; }
+.dkA .dkPop { margin-top: 0; right: -76px; }
+@keyframes dk-liftL { from { opacity: 0; transform: translate(30px, 8px) scale(.8); } to { opacity: 1; transform: translateY(-6px) scale(1.08); } }
+.dkPop.l, .dkA .dkPop.l { right: auto; left: -80px; animation-name: dk-liftL; }
