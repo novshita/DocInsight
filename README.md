@@ -7,6 +7,10 @@
 </p>
 
 <p align="center">
+  <a href="https://doc-insight-inky.vercel.app"><b>▶ Live demo: doc-insight-inky.vercel.app</b></a>
+</p>
+
+<p align="center">
   <img alt="React 18" src="https://img.shields.io/badge/React-18-2b64c1?logo=react&logoColor=white">
   <img alt="Vite 5" src="https://img.shields.io/badge/Vite-5-183d79?logo=vite&logoColor=white">
   <img alt="Prototype" src="https://img.shields.io/badge/status-design%20prototype-5e90e6">
@@ -50,7 +54,7 @@ fields** to **cited answers** without sending people through page after page.
 You need [Node.js](https://nodejs.org) 18 or newer.
 
 ```bash
-git clone <repository-url>
+git clone https://github.com/novshita/DocInsight.git
 cd DocInsight
 npm install
 npm run dev
