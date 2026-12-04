@@ -22,12 +22,6 @@ fields** to **cited answers** without sending people through page after page.
 
 > **All companies, people, amounts and documents are fictional.** There is no backend and no real data.
 
-<p align="center">
-  <img src="docs/demo.gif" alt="DocInsight demo: upload documents, review the extracted table and JSON, then ask a question and get a cited answer" width="860">
-</p>
-
-<p align="center"><sub>Upload → extract → review the table or JSON → ask a question. About 20 seconds, start to finish.</sub></p>
-
 ![DocInsight sign-in page](docs/sign-in.png)
 
 ## Screenshots
@@ -115,3 +109,7 @@ npm run pdfs       # needs Google Chrome; set CHROME=/path/to/chrome to override
 
 [React 18](https://react.dev), [Vite 5](https://vitejs.dev) and [Vitest](https://vitest.dev). No UI library, no
 backend, no database.
+
+## License
+
+[MIT](LICENSE) © 2026 Novshita A
